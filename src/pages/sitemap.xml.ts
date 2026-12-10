@@ -22,6 +22,13 @@ const PAGE_LASTMOD: Record<string, string> = {
   '/clients/': '2026-12-10',
   '/sources/': '2026-12-10',
   '/archive/': '2026-12-10',
+  // 2026-12-10：资料审计修正（唯兔云 / U1S1 节点合计、星岛梦 / 光速云约数、云界云套餐）
+  '/pricing/': '2026-12-10', '/value/': '2026-12-10', '/cheap/': '2026-12-10', '/nodes/': '2026-12-10',
+  '/news/': '2026-12-10', '/almanac/2026/': '2026-12-10', '/corrections/': '2026-12-10',
+  // 2026-12-10：撤销灵动云运营关系登记后改写的页面
+  '/stable/': '2026-12-10', '/editorial-policy/': '2026-12-10', '/faq/': '2026-12-10',
+  // 2026-12-10：研究方法改版与资料评分；品牌评价页同步；年鉴档案新增入口
+  '/methodology/': '2026-12-10', '/reviews/': '2026-12-10', '/almanac/': '2026-12-10',
   ...Object.fromEntries(['muguang', 'weifeng', 'feimaoyun', 'dalaoyun', 'flyv', 'langwang', 'yinxingren', 'tiziyun', 'wuyou', 'firefly', 'quanqiuyun'].map((s) => [`/brands/${s}/`, '2026-12-10'])),
 };
 const STATIC = [
