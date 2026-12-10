@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import { verifiedDate } from '../../lib/cards';
+import VerifyBadge from '../../components/VerifyBadge.astro';
+import { CARD_PROMO } from '../../data/disclosure';
+import { top12, others, allBrands, brandUrl, label, fmt, entryMonthPlan, lineFamily, nodeTotalText } from '../../lib/brands';
+import { SITE_URL, DATA_SNAPSHOT, SOURCE_FILE } from '../../data/site';
+const schema = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '机场品牌大全（34 家）', numberOfItems: allBrands.length,
+  itemListElement: allBrands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: label(b), url: SITE_URL + brandUrl(b) })) }];
+---
+<Base title="机场品牌大全：34 家机场品牌资料目录｜机场推荐年鉴" description={`收录 34 家机场品牌的核心资料：入门价格、节点数量、线路类型、协议、优惠码与退款政策，资料快照 ${DATA_SNAPSHOT}，逐项注明来源。`} path="/brands/" schema={schema} crumbs={[{ name: '品牌大全', href: '/brands/' }]}>
+  <h1>机场品牌大全</h1>
+  <p>本页是本站收录的全部 {allBrands.length} 家机场品牌的资料目录，按资料库顺序排列。前 12 家是编辑指定的重点品牌，有独立品牌页；其余 {others.length} 家先在本页列出核心资料，独立页面在编辑分析完成后上线，不发布只替换品牌名的模板页。</p>
+  <Disclosure />
+
+  <h2>重点品牌（12 家）</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th>成立</th><th class="n">入门月付</th><th class="n">节点</th><th>线路</th><th>协议</th><th>优惠码</th><th>资料状态</th></tr></thead>
+    <tbody>{top12.map((b) => { const p = entryMonthPlan(b); return <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{b.founded ?? '—'}</td><td class="n">{p ? `${fmt(p.prices.month)} / ${p.trafficGB} GB` : '—'}</td><td class="n">{b.nodeTotal ?? '—'}</td><td>{lineFamily(b).join('、')}</td><td>{b.protocol ?? '—'}</td><td>{b.coupon.code ?? '—'}</td><td><VerifyBadge brand={b} prefix={false} /></td></tr>; })}</tbody>
+  </table></div>
+
+  <h2>其他收录品牌（{others.length} 家）</h2>
+  <p class="small">以下资料均为品牌说明或品牌方提供，取自 {SOURCE_FILE}；本站未独立核验。资料库对其中多家写明“待观察实测中”。</p>
+  {others.map((b) => { const p = entryMonthPlan(b); return (
+    <article class="bcard" id={`brand-${b.slug}`} style="margin-top:14px">
+      <h3>{b.libraryRank}. {label(b)}{b.nameEn && `（${b.nameEn}）`}</h3>
+      <p>{b.summary}</p>
+      <div class="tbl-wrap"><table><tbody>
+        <tr><th>成立时间</th><td>{b.founded ?? '资料库未列出'}</td><th>入门月付</th><td>{p ? `${fmt(p.prices.month)}（${p.trafficGB} GB）` : '—'}</td></tr>
+        <tr><th>节点</th><td>{nodeTotalText(b) ?? '未给出确切数量'}{(() => { const n = (b.nodeCountNote ?? '').replace(/^共 \d+\+ 个节点；?/, ''); return n && `；${n}`; })()}</td><th>地区</th><td>{b.regions.map((r) => `${r.name}${r.nodes != null ? ' ' + r.nodes : ''}`).join('、')}</td></tr>
+        <tr><th>线路（品牌宣称）</th><td>{b.lineType ?? '—'}</td><th>协议</th><td>{b.protocol ?? '—'}</td></tr>
+        <tr><th>退款</th><td>{b.refund ?? '—'}</td><th>付款</th><td>{b.payment ?? '—'}</td></tr>
+        <tr><th>优惠码</th><td>{b.coupon.code ? `${b.coupon.code}（${b.coupon.discount ?? ''}）` : '—'}</td><th>测试记录</th><td>{b.tests.length ? `${b.tests.length} 条（见测速资料）` : '暂无'}</td></tr>
+      </tbody></table></div>
+      <details><summary>查看全部套餐（{b.plans.length} 个）</summary><PlanTable plans={b.plans} /></details>
+      <p class="small"><VerifyBadge brand={b} reasons />｜最后核实：{verifiedDate(b) ?? '无记录'}｜来源：资料库第 {b.sourceLines} 行</p>
+      <p class="bcard__links"><a href={b.affiliateUrl} rel="sponsored nofollow noopener noreferrer" target="_blank">访问{label(b)}（推广链接）</a> ｜ <a href={`/affiliate-disclosure/#rel-${b.slug}`}>披露说明</a></p>
+      <p class="bcard__disc">{CARD_PROMO}</p>
+    </article>); })}
+  <p class="small" style="margin-top:16px">资料内部不一致的情况（节点数、价格）见<a href="/sources/">资料来源与审计</a>。</p>
+</Base>

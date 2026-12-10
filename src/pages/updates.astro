@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { updates } from '../data/updates';
+---
+<Base title="更新中心：机场推荐年鉴内容与资料更新日志｜机场推荐年鉴" description="机场推荐年鉴更新中心：按真实日期记录站点上线、品牌资料新增与修正、套餐价格调整、测速记录整理、资料评分与研究方法更新、年鉴档案建立等全部内容变化。" path="/updates/" crumbs={[{ name: '更新中心', href: '/updates/' }]}>
+  <h1>更新中心</h1>
+  <p>本页按实际发生日期记录本站的内容与资料更新。日期不会为了显得活跃而修改；没有更新的时期不会补写记录。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>类型</th><th>更新内容</th></tr></thead>
+    <tbody>{updates.map((u) => <tr><td><time datetime={u.date}>{u.date}</time></td><td>{u.type}</td><td><strong>{u.href ? <a href={u.href}>{u.title}</a> : u.title}</strong><br /><span class="small">{u.detail}</span></td></tr>)}</tbody></table></div>
+  <p>品牌资料的逐条变化记录见 <a href="/almanac/">年鉴档案</a>；内容更正见 <a href="/corrections/">更正记录</a>；各品牌公布的优惠码、折扣与服务变化见 <a href="/news/">机场资讯</a>。</p>
+</Base>

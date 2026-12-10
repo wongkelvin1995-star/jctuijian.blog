@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { allBrands, onceValidDays, brandUrl, label } from '../lib/brands';
+import { DIMENSIONS, TOTAL_WEIGHT } from '../data/evaluation';
+import { scoreBrand, UNSCORED, SCORE_RULES_VERSION } from '../lib/score';
+const scores = allBrands.map((b) => ({ b, s: scoreBrand(b) })).sort((x, y) => y.s.total - x.s.total);
+const scoredMax = scores[0].s.max;
+const N = allBrands.length;
+const plans = allBrands.flatMap((b) => b.plans);
+const nUnit = (u: string) => plans.filter((p) => p.trafficUnit === u && !onceValidDays(p)).length;
+const nValid = plans.filter((p) => onceValidDays(p)).length;
+const nNoTraffic = plans.filter((p) => p.trafficGB == null).length;
+const testBrands = allBrands.filter((b) => b.tests.length).length;
+const testCount = allBrands.reduce((n, b) => n + b.tests.length, 0);
+---
+<Base title="研究方法：机场资料整理、价格计算与综合评价模型｜机场推荐年鉴" description="机场推荐年鉴研究方法：资料采集与资料状态规则、按流量重置周期的套餐价格换算公式、测速记录格式、七大维度的机场品牌综合评价模型，以及现有资料覆盖与尚缺的核查。" path="/methodology/" crumbs={[{ name: '研究方法', href: '/methodology/' }]}>
+  <h1>研究方法</h1>
+  <h2>资料采集</h2>
+  <p>品牌资料来自《机场资料库（34 家）》（资料库标注 2026-12-09 核对）。本站逐字段转录，并为每家品牌记录资料在资料库中的行号范围，方便复查。资料库内部的不一致不擅自修正，而是在 <a href="/sources/">资料来源</a> 页面公开。</p>
+  <h2 id="verify-status">资料状态规则</h2>
+  <p>全站的资料状态由同一条规则自动计算，首页、排行榜、品牌大全与品牌页显示的状态一致，不在页面中手写。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>状态</th><th>条件</th></tr></thead><tbody>
+    <tr><td>已核实</td><td>核心资料齐全，且在资料库内部互相一致，并有资料库核对日期。核心资料包括：套餐与价格、确切节点数与各地区节点数、线路类型、支持协议、流量倍率、支持系统、第三方客户端导入政策、付款方式、客服渠道、售后（退款）政策。</td></tr>
+    <tr><td>部分资料已核实</td><td>有核对日期与价格，但上述核心资料中有缺少的项目、只有约数（如“50+”），或在资料库内部互相矛盾。页面会逐项列出待补的内容。</td></tr>
+    <tr><td>待进一步核实</td><td>没有套餐价格、没有任何节点资料，或资料库没有核对日期记录。</td></tr>
+  </tbody></table></div>
+  <p>以下事项不影响资料状态，只在品牌页作为补充说明：节点数的出处说明（如“后台节点统计”“测速图统计”）、没有测速记录或测速超过 30 天、优惠码有效期、品牌 LOGO、官网首页地址。“已核实”指资料与资料库核对一致，不是第三方安全认证，也不是搜索引擎认证；线路与 IP 仍为品牌说明，本站没有独立测试。</p>
+  <h2 id="price">价格换算</h2>
+  <p>资料库共有 {plans.length} 个套餐，按流量重置方式分别计算：每月重置 {nUnit('month')} 个、每 30 天刷新 {nUnit('30days')} 个、不限时一次性流量包 {nUnit('once')} 个、写明有效期的一次性流量包 {nValid} 个；另有 {nNoTraffic} 个定制或短期套餐没有标明流量，不计算每 GB 成本。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>指标</th><th>公式</th><th>适用套餐与说明</th></tr></thead><tbody>
+    <tr><td>年付折合月价</td><td>年付价格 ÷ 12</td><td>所有有年付价格的套餐</td></tr>
+    <tr><td>月付每 GB 成本</td><td>月付价格 ÷ 每期流量</td><td>每月重置或每 30 天刷新的套餐，按一期计算</td></tr>
+    <tr><td>年付每 GB 成本</td><td>年付价格 ÷（每期流量 × 12）</td><td>每月重置的套餐一年正好 12 期。每 30 天刷新的套餐，一年约 365 ÷ 30 ≈ 12.2 期，本站只计 12 个完整周期，结果略高于实际，属于保守估计</td></tr>
+    <tr><td>一次性流量包每 GB 成本</td><td>一次性价格 ÷ 总流量</td><td>不限时包流量不过期；写明有效期的流量包（如 365 天）须在有效期内用完，单价只在用完时成立。两类在价格库中分别标注</td></tr>
+  </tbody></table></div>
+  <p class="small">计算不含优惠码，金额按资料库原币种（人民币）。周期套餐与一次性流量包计费方式不同，单价不能直接比较，见《<a href="/articles/traffic-plan-comparison/">机场流量套餐如何比较？</a>》与<a href="/pricing/">套餐价格库</a>。</p>
+  <h2>测速记录格式</h2>
+  <p>每条测速或检测记录包含：品牌、测试日期与时段、测试类型（延迟截图 / 速度测试 / IP 检测）、提供方、结果摘要与资料状态。测试者、地区、运营商、设备与客户端版本如资料未写明，则标注“未注明”。不同时段、不同环境的记录不作横向比较。</p>
+  <h2 id="model">机场品牌综合评价模型（满分 {TOTAL_WEIGHT}）</h2>
+  <p>机场推荐年鉴围绕网络稳定性、节点与线路质量、套餐性价比、客户端兼容性、服务可靠性、客服与售后及信息透明度七大维度，建立机场品牌综合评价参考体系。本站通过品牌资料整理、套餐价格对比、网络连接记录及公开服务信息，为读者提供具有参考价值的机场选购信息。不同品牌的评价依据及资料覆盖范围可能存在差异，具体服务表现以实际核查记录为准。</p>
+  <div class="tbl-wrap"><table class="eval"><thead><tr><th>评价维度</th><th class="n">权重</th><th>研究与评价依据</th><th>评估依据与资料说明</th></tr></thead>
+    <tbody>{DIMENSIONS.map((d) => (
+      <tr>
+        <td class="eval__name" data-label="评价维度">{d.name}</td>
+        <td class="n eval__w" data-label="权重"><span class="eval__num">{d.weight} 分</span><span class="eval__bar" role="img" aria-label={`权重 ${d.weight} 分（满分 ${TOTAL_WEIGHT}）`}><span style={`width:${d.weight * 4}%`}></span></span></td>
+        <td data-label="研究与评价依据">{d.basis}</td>
+        <td data-label="评估依据与资料说明"><strong>{d.note}</strong></td>
+      </tr>
+    ))}</tbody>
+    <tfoot><tr><td>合计</td><td class="n">{TOTAL_WEIGHT} 分</td><td colspan="2" class="small">横条表示各维度的<strong>权重</strong>（最长 25 分），不是任何品牌的实际得分。</td></tr></tfoot>
+  </table></div>
+  <h3 id="model-result">评价结果说明</h3>
+  <p>本评价体系满分为 {TOTAL_WEIGHT} 分，各项分值代表对应研究维度的最高权重，并非所有品牌已经取得的实际分数。品牌资料分析与实际网络性能测试分别管理。尚未获得充分检测依据的维度，不生成实际评分或肯定性性能结论。现有编辑推荐顺序不代表实际测试成绩。</p>
+  <p>每个维度的得分都必须能指向具体资料；资料不足的维度不估分、不取平均，七个维度都有充分依据后才给满分 100 的总分。在此之前，本站只对能用品牌公开资料逐项核对的 4 个维度计算“资料评分”（满分 {scoredMax}），计算规则见下文<a href="#score">资料评分细则</a>。推广佣金不影响评分与排序。本站不输出 AggregateRating 结构化数据，本评价体系也不是任何搜索引擎的评分模型。</p>
+  <h3 id="coverage">现有资料覆盖与尚缺的核查</h3>
+  <p>下表在每次构建时从 {N} 家品牌的资料自动统计，只说明“有没有这类资料、资料来自哪里”，不代表资料内容的好坏。目前全部资料都来自品牌公开资料或资料库所附的品牌方测试（{testBrands} 家共 {testCount} 条），<strong>本站自有测试为 0 条</strong>，因此依赖测试的维度（网络稳定性、节点及线路质量）与依赖运营记录的服务可靠性都不计分；其余 4 个维度按品牌公开资料计算资料评分。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>维度</th><th class="n">具备资料的品牌</th><th>资料类型与来源</th><th>尚缺的核查项目</th></tr></thead>
+    <tbody>{DIMENSIONS.map((d) => { const c = d.coverage(allBrands); return (
+      <tr><td>{d.name}</td><td class="n">{c.have} / {N}</td><td>{c.detail}（{c.source}）</td><td>{d.missing}</td></tr>
+    ); })}</tbody></table></div>
+  <p class="small">资料来源与内部不一致见<a href="/sources/">资料来源与资料审计</a>；测试记录原文见<a href="/speedtest/">测速资料</a>；各品牌的核实状态见<a href="/brands/">品牌大全</a>。</p>
+  <h3 id="score">资料评分细则（{SCORE_RULES_VERSION}）</h3>
+  <p>资料评分只计算 4 个维度、满分 {scoredMax} 分，全部由构建脚本按下表规则从品牌资料自动计算，不做人工调整，编辑展示顺序与推广佣金都不参与计算。它衡量的是<strong>品牌公开资料中的价格、客户端、客服与售后条款以及资料公开程度</strong>，依据是品牌说明，不是本站测试，不代表网络速度或稳定性。以下 {UNSCORED.reduce((n, u) => n + u.weight, 0)} 分资料不足，不计分：</p>
+  <ul>{UNSCORED.map((u) => <li><strong>{u.name}（{u.weight} 分）</strong>：{u.reason}。</li>)}</ul>
+  <div class="tbl-wrap"><table><thead><tr><th>维度</th><th>计分项</th><th class="n">分值</th><th>规则</th></tr></thead><tbody>
+    <tr><td rowspan="4">套餐性价比（20）</td><td>月付每 GB 最低成本</td><td class="n">8</td><td>周期套餐中月付每 GB 成本最低值：≤¥0.08 得 8；≤¥0.11 得 7；≤¥0.12 得 6；≤¥0.14 得 5；≤¥0.16 得 4；更高得 3</td></tr>
+    <tr><td>年付每 GB 最低成本</td><td class="n">6</td><td>周期套餐年付每 GB 成本最低值：≤¥0.07 得 6；≤¥0.09 得 5；≤¥0.10 得 4；≤¥0.12 得 3；更高得 2；资料未列年付价得 0</td></tr>
+    <tr><td>入门月付门槛</td><td class="n">3</td><td>最低月付：≤¥20 得 3；≤¥25 得 2；更高得 1</td></tr>
+    <tr><td>计费方式</td><td class="n">3</td><td>有周期年付、年付小包、不限时流量包，每有一种得 1</td></tr>
+    <tr><td rowspan="4">客户端兼容性（10）</td><td>主流系统</td><td class="n">4</td><td>Windows、macOS、iOS、Android，每列出一种得 1</td></tr>
+    <tr><td>其他系统与设备</td><td class="n">2</td><td>Linux、路由器 / 软路由、电视盒子，每列出一种得 1，最多 2</td></tr>
+    <tr><td>iOS 使用方式</td><td class="n">2</td><td>直接列出 iOS 支持得 2；需通过第三方客户端或联系客服得 1；未列 iOS 得 0</td></tr>
+    <tr><td>第三方客户端导入</td><td class="n">2</td><td>写明支持得 2；需联系客服得 1；未写明得 0</td></tr>
+    <tr><td rowspan="3">客服与售后（10）</td><td>客服渠道</td><td class="n">3</td><td>在线客服、工单、Telegram / 群组，每有一种得 1</td></tr>
+    <tr><td>服务时间</td><td class="n">3</td><td>写明 24 小时 / 全天得 3；写明其他时间得 2；未写明得 0</td></tr>
+    <tr><td>退款政策</td><td class="n">4</td><td>写明可退款得 4；写明申请途径、条件以客服答复为准得 2；明确不退款得 1；条款未公开得 0</td></tr>
+    <tr><td>信息透明度（5）</td><td>核心资料齐全度</td><td class="n">5</td><td>成立时间、节点数量、协议、倍率、支持系统、客服渠道、服务时间、退款政策、付款方式、试用说明 10 项，每公开 2 项得 1</td></tr>
+  </tbody></table></div>
+  <p>各品牌的资料评分与逐项得分（{N} 家，按资料评分从高到低；同分按收录顺序）：</p>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th class="n">资料评分</th>{scores[0].s.dims.map((d) => <th class="n">{d.name}（{d.max}）</th>)}<th>主要依据</th></tr></thead>
+    <tbody>{scores.map(({ b, s }) => (
+      <tr id={`score-${b.slug}`}><td><a href={brandUrl(b)}>{label(b)}</a></td><td class="n"><strong>{s.total}</strong> / {s.max}</td>{s.dims.map((d) => <td class="n">{d.got}</td>)}
+        <td class="small">{s.dims.flatMap((d) => d.items).filter((i) => ['月付每 GB 最低成本', '年付每 GB 最低成本', '退款政策', '核心资料齐全度'].includes(i.name)).map((i) => `${i.name} ${i.why}`).join('；')}</td></tr>
+    ))}</tbody></table></div>
+  <p class="small">资料评分随品牌资料更新而重新计算；资料变化导致分数变化时，记录在<a href="/updates/">更新记录</a>中。评分细则如有修改，会更新版本号与日期。</p>
+  <h2>两条排序轨道</h2>
+  <ol>
+    <li><strong>编辑展示顺序</strong>：首页与排行榜的前 12 名，由编辑指定，不是测试或评分结果。</li>
+    <li><strong>资料排序</strong>：价格、每 GB 成本、节点数量等可以计算的单项排序，完全由数据决定，见 <a href="/value/">性价比</a> 与 <a href="/pricing/">价格库</a>。</li>
+  </ol>
+  <h2>年鉴记录</h2>
+  <p>每条年鉴记录包含品牌、记录类型、旧值、新值、记录日期、来源、备注与状态。资料变化时新增记录，不覆盖旧值。见 <a href="/almanac/">年鉴档案</a>。</p>
+</Base>

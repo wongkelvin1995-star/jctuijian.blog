@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import SpeedFigure from '../components/SpeedFigure.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { allBrands, brandUrl, label } from '../lib/brands';
+import { articlesBy } from '../lib/content';
+const order = ['muguang', 'yinxingren', 'feimaoyun', 'tiziyun', 'flyv', 'lingdongyun'];
+const shots = allBrands.flatMap((b) => b.tests.filter((t) => t.image).map((t) => ({ b, t }))).sort((x, y) => order.indexOf(x.b.slug) - order.indexOf(y.b.slug));
+const others = allBrands.flatMap((b) => b.tests.filter((t) => !t.image).map((t) => ({ b, t })));
+const total = shots.length + others.length;
+const arts = await articlesBy((a) => ['speedtest', 'network', 'nodes'].includes(a.data.category));
+---
+<Base title="机场节点测速资料：延迟截图、带宽测速与解锁检测记录｜机场推荐年鉴" description={`整理资料库所附的 ${total} 条机场测速与检测记录，包括 6 张不同时段的节点延迟截图、MiaoKo 测速、流媒体与 AI 检测、IPCheck.ing 单节点测速，逐条注明来源、时间与局限。`} path="/speedtest/" crumbs={[{ name: '测速资料', href: '/speedtest/' }]}>
+  <h1>机场节点测速资料</h1>
+  <p>本页收录资料库中全部 {total} 条测速与检测记录。<strong>这些记录全部来自品牌方或资料库提供，测试者与测试环境未经本站独立核验；本站尚未进行自有测试。</strong>每条记录都注明日期、来源与能说明什么、不能说明什么。</p>
+  <Disclosure />
+  <h2>读这些资料之前</h2>
+  <ul class="list-plain">
+    <li>延迟截图只含客户端显示的节点延迟，不含带宽与下载速度。</li>
+    <li>6 张截图分别测于 6 个不同时段，测试地点只写到“中国”，没有省市与运营商，<strong>不能横向比较品牌高低</strong>。</li>
+    <li>MiaoKo 测速使用珠海联通 9 Gbps 测试线路，读数反映节点带宽上限，不代表家庭宽带下的速度；1 MB/s ＝ 8 Mbps。</li>
+    <li>单次结果不代表长期表现；部分截图只是全部节点中的一部分样本。</li>
+    <li>截图上的标题与“适合购买人群”文字为制图方原有内容，不是本站结论。</li>
+  </ul>
+
+  <h2>一、节点延迟截图（6 张）</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>日期</th><th>时段</th><th>结果摘要</th></tr></thead>
+    <tbody>{shots.map(({ b, t }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{t.date}</td><td>{t.time}</td><td>{t.summary} <a href={`#fig-${t.image}`}>查看截图</a></td></tr>)}</tbody></table></div>
+  {shots.map(({ b, t }) => (<><h3>{label(b)}：北京时间 {t.time}</h3><p>{t.summary}</p><SpeedFigure brand={b} test={t} /></>))}
+
+  <h2>二、测速、解锁与连通性检测记录</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>记录</th><th>日期 / 时间</th><th>来源</th><th>结果摘要</th></tr></thead>
+    <tbody>{others.map(({ b, t }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{t.label}</td><td>{t.date ?? '—'} {t.time ?? ''}</td><td>{t.source}</td><td>{t.summary}</td></tr>)}</tbody></table></div>
+  <p class="small">资料库中标注为“站长实测”的记录，原文未说明测试者是谁；按本站规则，本站不把它们标为作者测试。</p>
+
+  <h2>三、本站自有测试计划</h2>
+  <p>本站开展测试后，每条记录将包含：测试日期、时段、所在地区、运营商、设备与系统、客户端及版本、测试工具、品牌 / 套餐 / 节点、延迟、丢包、下载与上传速度、样本次数、原始截图或日志。灵动云与其他品牌在相同条件下测试，结果不论好坏都如实发布；单次结果不写成长期表现。记录格式见<a href="/methodology/">研究方法</a>。</p>
+  <h2>相关文章</h2>
+  <ArticleList items={arts} />
+</Base>

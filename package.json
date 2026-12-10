@@ -1,0 +1,19 @@
+{
+  "name": "jctuijian-blog",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "jctuijian.blog static site (Astro SSG)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:site": "node scripts/site-check.mjs",
+    "check:data": "node scripts/data-check.mjs",
+    "keywords": "node scripts/build-keywords.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  }
+}

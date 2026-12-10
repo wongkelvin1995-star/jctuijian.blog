@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="站内搜索｜机场推荐年鉴" description="在机场推荐年鉴站内搜索机场品牌、套餐价格、节点线路、选购指南与研究文章，输入品牌名称或问题关键词即可查找相关资料页面。" path="/search/" noindex crumbs={[{ name: '站内搜索', href: '/search/' }]}>
+  <h1>站内搜索</h1>
+  <form action="/search/" method="get" role="search" class="filters">
+    <label for="q">关键词</label> <input id="q" name="q" type="search" placeholder="品牌名、IEPL、原生IP…" /> <button class="btn" type="submit">搜索</button>
+  </form>
+  <p id="status" class="small">输入关键词后搜索。搜索在浏览器本地完成。</p>
+  <ul id="results" class="list-plain"></ul>
+  <noscript><p>搜索需要 JavaScript。也可以浏览 <a href="/archive/">网站归档</a>。</p></noscript>
+  <script is:inline>
+    (async () => {
+      const q = (new URLSearchParams(location.search).get('q') || '').trim();
+      const input = document.getElementById('q'); input.value = q;
+      if (!q) return;
+      const st = document.getElementById('status'), ul = document.getElementById('results');
+      const data = await fetch('/search-index.json').then((r) => r.json());
+      const terms = q.toLowerCase().split(/\s+/);
+      const hits = data.filter((i) => terms.every((t) => (i.t + ' ' + i.d).toLowerCase().includes(t)));
+      st.textContent = '“' + q + '”共找到 ' + hits.length + ' 条结果';
+      for (const h of hits) {
+        const li = document.createElement('li'), a = document.createElement('a'), p = document.createElement('div');
+        a.href = h.u; a.textContent = h.t; p.className = 'small'; p.textContent = h.d;
+        li.append(a, p); ul.append(li);
+      }
+    })();
+  </script>
+</Base>

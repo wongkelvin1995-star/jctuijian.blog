@@ -1,0 +1,17 @@
+---
+import CategoryPage from '../components/CategoryPage.astro';
+import { articlesBy } from '../lib/content';
+const items = await articlesBy((a) => ['guides', 'ranking', 'risk', 'pricing'].includes(a.data.category));
+---
+<CategoryPage title="机场选购指南" seoTitle="机场选购指南：按预算、设备与用途挑选机场的步骤｜机场推荐年鉴" description="机场选购指南：从用途、预算、设备、地区、套餐周期到售后政策，按步骤说明怎样挑选机场，并说明怎样阅读机场推荐与排行榜。" path="/guides/" items={items}>
+  <p>选购指南栏目把“怎样挑一家机场”拆成可以逐项核对的步骤。栏目文章只使用本站资料库中有来源的信息，涉及具体品牌时给出资料时间与出处。</p>
+  <h2>五步选购清单</h2>
+  <ol>
+    <li><strong>先确定用途</strong>：日常浏览、流媒体、AI 工具还是游戏，对地区、IP 属性与延迟的要求不同。参见 <a href="/best/">好用机场按场景推荐</a>。</li>
+    <li><strong>再确定预算与周期</strong>：比较月付与年付折算价，计算每 GB 成本。参见 <a href="/pricing/">机场套餐价格库</a> 与 <a href="/value/">性价比机场</a>。</li>
+    <li><strong>核对地区与线路</strong>：确认需要的地区有节点，了解线路类型是品牌宣称还是已核实。参见 <a href="/nodes/">节点资料</a> 与 <a href="/network/">线路资料</a>。</li>
+    <li><strong>核对设备与客户端</strong>：确认自己的系统有对应客户端或可导入订阅。参见 <a href="/clients/">客户端兼容性</a>。</li>
+    <li><strong>最后看售后与风险</strong>：退款、客服时间、付款方式与停运风险。参见 <a href="/risk/">风险观察</a>。</li>
+  </ol>
+  <p>先买短周期试用、确认可用后再考虑长周期，是降低风险最直接的做法。</p>
+</CategoryPage>

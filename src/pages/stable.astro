@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { top12, brandUrl, label } from '../lib/brands';
+const shots = top12.flatMap((b) => b.tests.filter((t) => t.image).map((t) => ({ b, t })));
+---
+<Base title="稳定机场推荐：稳定性怎么判断与现有延迟资料｜机场推荐年鉴" description="说明机场网络稳定性应当如何评估，整理资料库中 6 张节点延迟截图的响应率与测试时段，并解释本站为什么暂不发布“最稳定机场”名单。" path="/stable/" crumbs={[{ name: '稳定机场', href: '/stable/' }]}>
+  <h1>稳定机场推荐</h1>
+  <p>稳定性是读者最关心、也最难用一张截图证明的指标。评估稳定性需要在相同网络、相同时段反复测试，记录连接成功率、掉线次数和延迟波动。本站目前没有这类自有资料，因此本页不发布“最稳定机场”名单，而是整理现有资料能说明什么、不能说明什么。</p>
+  <Disclosure />
+  <h2>现有延迟截图中的响应情况</h2>
+  <div class="tbl-wrap"><table><caption>来源：资料库所附截图（品牌方或站长提供），单次截图，时段不同，不可横向比较</caption>
+    <thead><tr><th>品牌</th><th>日期</th><th>时段（北京时间）</th><th>结果摘要</th></tr></thead>
+    <tbody>{shots.map(({ b, t }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{t.date}</td><td>{t.time}</td><td>{t.summary}</td></tr>)}</tbody></table></div>
+  <p>这张表能说明的只有：在那一次、那个时段、那个测试网络下，有多少节点有读数。它不能说明长期在线率，也不能说明晚高峰以外时段的表现。灵动云的截图测于晚高峰，由品牌方提供，读者应注意这一点。</p>
+  <h2>判断稳定性需要哪些资料</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>资料</th><th>为什么需要</th><th>本站现状</th></tr></thead><tbody>
+    <tr><td>多日、多时段的连接记录</td><td>单次结果受偶然因素影响大</td><td>暂无</td></tr>
+    <tr><td>晚高峰 20:00–23:00 的记录</td><td>负载最高的时段最能区分线路差异</td><td>仅有灵动云一张截图（品牌方提供）</td></tr>
+    <tr><td>相同测试网络</td><td>不同运营商、地区的结果不可比</td><td>现有截图均未注明运营商</td></tr>
+    <tr><td>掉线与恢复记录</td><td>稳定性的核心是“断不断”</td><td>暂无</td></tr>
+    <tr><td>公告与故障处理记录</td><td>反映运营方的处理能力</td><td>暂无，见<a href="/risk/">风险观察</a></td></tr>
+  </tbody></table></div>
+  <h2>读者自己怎样检验</h2>
+  <ol class="list-plain">
+    <li>先买月付，在自己最常用的时段连续使用 3 到 7 天。</li>
+    <li>每天同一时间记录常用节点的延迟与是否能打开常用网站。</li>
+    <li>关注晚高峰是否明显变慢或断开。</li>
+  </ol>
+  <p>相关文章：《<a href="/articles/time-of-day-network/">不同时段的机场网络表现为什么会发生变化？</a>》《<a href="/articles/read-speedtest-latency/">机场测速怎么看？</a>》。全部记录见<a href="/speedtest/">测速资料</a>。</p>
+</Base>

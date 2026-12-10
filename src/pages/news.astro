@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { allBrands, brandUrl, label } from '../lib/brands';
+import { DATA_SNAPSHOT } from '../data/site';
+const withCoupon = allBrands.filter((b) => b.coupon?.code);
+---
+<Base title="机场资讯：品牌优惠码与服务变化记录｜机场推荐年鉴" description={`机场资讯：截至 ${DATA_SNAPSHOT}，${allBrands.length} 家机场品牌公布的优惠码、折扣与适用范围，以及品牌服务变化的记录方式。`} path="/news/" crumbs={[{ name: '机场资讯', href: '/news/' }]}>
+  <h1>机场资讯</h1>
+  <p>本栏目记录机场品牌的优惠活动与服务变化。本站目前只有 {DATA_SNAPSHOT} 一个时间点的资料，因此下面是一份优惠码快照，而不是新闻流；以后品牌调整价格、节点或政策时，会按日期新增资讯并写入 <a href="/almanac/">年鉴</a>。</p>
+  <Disclosure note="优惠码多为推广码，使用时本站可能获得返利。" />
+  <h2>优惠码快照（{withCoupon.length} 家）</h2>
+  <p class="small">资料库未写明大部分优惠码的有效期，使用前请在品牌官网确认。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>优惠码</th><th>折扣</th><th>适用范围</th><th>不适用</th></tr></thead>
+    <tbody>{withCoupon.map((b) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td><code>{b.coupon.code}</code></td><td>{b.coupon.discount ?? '—'}</td><td>{b.coupon.applies ?? '—'}</td><td>{b.coupon.excludes ?? '—'}</td></tr>)}</tbody></table></div>
+  <h2>服务变化</h2>
+  <p>截至目前没有记录到品牌的服务变化。资讯收录标准与 <a href="/risk/">风险观察</a> 相同：须有可核实来源，写明日期。</p>
+</Base>

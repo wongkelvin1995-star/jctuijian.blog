@@ -1,0 +1,78 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Byline from '../../components/Byline.astro';
+import AuthorCard from '../../components/AuthorCard.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import { getArticles, articleUrl, CATEGORIES, type Article } from '../../lib/content';
+import { allBrands, brandUrl, label } from '../../lib/brands';
+import { SITE_URL, SITE_NAME } from '../../data/site';
+import { AUTHOR_PERSON_ID, authorPerson } from '../../data/author';
+
+export async function getStaticPaths() {
+  const arts = await getArticles();
+  return arts.map((a) => ({ params: { slug: a.id }, props: { entry: a } }));
+}
+const { entry } = Astro.props as { entry: Article };
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const cat = CATEGORIES[d.category];
+const all = await getArticles();
+const related = d.related.map((s) => all.find((a) => a.id === s)).filter(Boolean) as Article[];
+const brands = d.brands.map((s) => allBrands.find((b) => b.slug === s)).filter(Boolean);
+const url = SITE_URL + articleUrl(entry);
+const pub = `${d.publishedAt}T00:00:00+08:00`;
+const mod = `${d.updatedAt}T00:00:00+08:00`;
+const h2s = headings.filter((h) => h.depth === 2);
+const schema: object[] = [
+  { '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': url + '#article', mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    headline: d.title, description: d.description, inLanguage: 'zh-CN', datePublished: pub, dateModified: mod,
+    author: { '@id': AUTHOR_PERSON_ID }, editor: { '@id': AUTHOR_PERSON_ID }, publisher: { '@id': SITE_URL + '/#organization' } },
+  authorPerson(),
+  { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE_URL + '/#organization', name: SITE_NAME, url: SITE_URL + '/', logo: { '@type': 'ImageObject', url: SITE_URL + '/favicon.svg' } },
+];
+---
+<Base title={d.seoTitle} description={d.description} path={articleUrl(entry)} ogType="article" published={pub} modified={mod} schema={schema}
+  crumbs={[{ name: cat.name, href: cat.href }, { name: d.title, href: articleUrl(entry) }]}>
+  <article class="article">
+    <header>
+      <h1>{d.title}</h1>
+      <Byline published={d.publishedAt} updated={d.updatedAt} category={cat} />
+      <p class="box"><strong>摘要：</strong>{d.summary}</p>
+    </header>
+    <Disclosure />
+    {h2s.length > 2 && (
+      <nav class="toc" aria-label="文章目录"><strong>目录</strong>
+        <ol>{h2s.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+    <Content />
+    <section>
+      <h2>资料来源与局限</h2>
+      <ul>
+        <li>品牌资料：《机场资料库（34 家）》，资料库标注核对日期 2026-12-09；文中价格为人民币标价，不含优惠码。</li>
+        <li>测速与检测：来自品牌方或资料库所附截图与记录，本站未独立核验；本站尚无自有测试资料。</li>
+        <li>线路、IP 类型、流媒体与 AI 可用性均为品牌宣称，可能随时变化。</li>
+      </ul>
+    </section>
+    {d.faq.length > 0 && (
+      <section>
+        <h2>常见问题</h2>
+        <dl class="faq">{d.faq.map((f) => <><dt>{f.q}</dt><dd>{f.a}</dd></>)}</dl>
+      </section>
+    )}
+    {brands.length > 0 && (
+      <section>
+        <h2>相关品牌资料</h2>
+        <p>{brands.map((b, i) => <>{i > 0 && '、'}<a href={brandUrl(b!)}>{label(b!)}</a></>)}</p>
+      </section>
+    )}
+    {related.length > 0 && (
+      <section>
+        <h2>相关文章</h2>
+        <ul>{related.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}</ul>
+      </section>
+    )}
+    <AuthorCard />
+  </article>
+</Base>

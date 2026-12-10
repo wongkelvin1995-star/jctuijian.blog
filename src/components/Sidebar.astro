@@ -1,0 +1,53 @@
+---
+import { top12, others, brandUrl, label, fmt, entryMonthPlan } from '../lib/brands';
+import { getArticles, articleUrl } from '../lib/content';
+import { updates } from '../data/updates';
+import { AUTHOR } from '../data/author';
+import Avatar from './Avatar.astro';
+import { CARD_COPY } from '../data/brand-cards';
+const arts = await getArticles();
+const latest = arts.slice(0, 6);
+const byUpdated = arts.slice().sort((a, b) => (a.data.updatedAt < b.data.updatedAt ? 1 : -1)).slice(0, 5);
+const knowledge = arts.filter((a) => ['wiki', 'network', 'ip', 'nodes', 'speedtest'].includes(a.data.category)).slice(0, 6);
+---
+<section class="widget"><h2>编辑重点推荐</h2><div class="wb">
+  <p class="small" style="margin:0 0 4px">编辑指定的展示顺序，非性能排名。品牌与本站的关系见<a href="/affiliate-disclosure/">披露说明</a>。</p>
+  <ul>{top12.slice(0, 6).map((b, i) => { const p = entryMonthPlan(b); return <li>{i + 1}. <a href={brandUrl(b)}>{label(b)}</a> <span class="small">{p ? `月付 ${fmt(p.prices.month)} 起` : ''}</span>{CARD_COPY[b.slug] && <span class="small" style="display:block;padding-left:1.2em">{CARD_COPY[b.slug].lineShort}（品牌说明）</span>}</li>; })}</ul>
+</div></section>
+<section class="widget"><h2>机场品牌目录</h2><div class="wb">
+  <p style="margin:0">{top12.slice(6).map((b, i) => <>{i > 0 && '、'}<a href={brandUrl(b)}>{label(b)}</a></>)}</p>
+  <p class="small" style="margin:4px 0 0">另有 {others.length} 家品牌资料见 <a href="/brands/">品牌大全</a>。</p>
+</div></section>
+<section class="widget"><h2>机场推荐分类</h2><div class="wb"><ul>
+  <li><a href="/ranking/">机场排行榜</a>　<a href="/compare/">品牌对比</a></li>
+  <li><a href="/value/">性价比机场</a>　<a href="/cheap/">便宜机场</a></li>
+  <li><a href="/stable/">稳定机场</a>　<a href="/best/">好用的机场</a></li>
+  <li><a href="/native-ip/">原生 IP 机场</a>　<a href="/reviews/">品牌评价</a></li>
+</ul></div></section>
+<section class="widget"><h2>最新原创文章</h2><div class="wb"><ul>
+  {latest.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}
+</ul></div></section>
+<section class="widget"><h2>最近更新文章</h2><div class="wb"><ul>
+  {byUpdated.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a> <span class="small">{a.data.updatedAt}</span></li>)}
+</ul></div></section>
+<section class="widget"><h2>知识专题（编辑精选）</h2><div class="wb"><ul>
+  {knowledge.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}
+</ul><p class="small" style="margin:4px 0 0">本站没有访问统计，此处为编辑精选，不是热门排名。</p></div></section>
+<section class="widget"><h2>专题入口</h2><div class="wb"><ul>
+  <li><a href="/pricing/">套餐价格专题</a>：年付折月价与每 GB 成本</li>
+  <li><a href="/speedtest/">节点测速资料</a>：6 张延迟截图与检测记录</li>
+  <li><a href="/network/">网络线路</a>　<a href="/nodes/">节点研究</a></li>
+  <li><a href="/wiki/">网络知识百科</a>　<a href="/clients/">客户端知识</a></li>
+</ul></div></section>
+<section class="widget"><h2>年鉴与更新</h2><div class="wb"><ul>
+  <li><a href="/almanac/">年鉴档案总览</a></li>
+  <li><a href="/almanac/2026/">2026 年基准档案</a></li>
+  {updates.slice(0, 3).map((u) => <li><span class="small">{u.date}</span> {u.href ? <a href={u.href}>{u.title}</a> : u.title}</li>)}
+</ul></div></section>
+<section class="widget author-sidebar" aria-label="关于作者"><h2>关于作者</h2><div class="wb">
+  <a href={AUTHOR.url} rel="author"><Avatar size={96} /></a>
+  <p class="author-sidebar__name"><a href={AUTHOR.url} rel="author">{AUTHOR.displayName}</a></p>
+  <p class="author-sidebar__identity small">{AUTHOR.identity}</p>
+  <p class="author-sidebar__bio">{AUTHOR.bioSidebar}</p>
+  <p class="author-sidebar__contact"><a href={`mailto:${AUTHOR.email}`}>联系作者</a>　<a href="/editorial-policy/">编辑规范</a>　<a href="/sources/">资料来源</a></p>
+</div></section>

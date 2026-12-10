@@ -1,0 +1,199 @@
+---
+import BrandCard from '../components/BrandCard.astro';
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import ArticleList from '../components/ArticleList.astro';
+import {
+  top12, others, allBrands, brandUrl, label, fmt, num, entryMonthPlan, entryYearPlan, smallYearPlan,
+  yearPerMonth, monthPerGB, maxMonthlyTraffic, lineFamily, ipClaim, periodicPlans,
+} from '../lib/brands';
+import { getArticles, articleUrl } from '../lib/content';
+import { scoreBrand } from '../lib/score';
+import { homeFaq } from '../data/faq';
+import { updates } from '../data/updates';
+import { SITE_URL, SITE_NAME, DATA_SNAPSHOT } from '../data/site';
+import { AUTHOR } from '../data/author';
+
+const arts = await getArticles();
+const by = (c: string) => arts.filter((a) => a.data.category === c);
+
+// 统计（全部来自资料库数据）
+const totalPlans = allBrands.reduce((s, b) => s + b.plans.length, 0);
+const knownNodes = allBrands.filter((b) => b.nodeTotal != null);
+const withTests = allBrands.filter((b) => b.tests.length > 0).length;
+const testCount = allBrands.reduce((s, b) => s + b.tests.length, 0);
+const five = ['香港', '台湾', '日本', '新加坡', '美国'];
+const onlyFive = allBrands.filter((b) => b.regions.length === 5 && b.regions.every((r) => five.includes(r.name))).length;
+const regionCount: Record<string, number> = {};
+for (const b of allBrands) for (const r of b.regions) regionCount[r.name] = (regionCount[r.name] ?? 0) + 1;
+const regionRows = Object.entries(regionCount).sort((a, b) => b[1] - a[1]).slice(0, 12);
+const lineCount: Record<string, number> = {};
+for (const b of allBrands) for (const f of lineFamily(b)) lineCount[f] = (lineCount[f] ?? 0) + 1;
+
+const cheapest = top12.map((b) => ({ b, p: entryMonthPlan(b) })).filter((x) => x.p).sort((x, y) => x.p!.prices.month! - y.p!.prices.month!);
+const perGB = top12.map((b) => ({ b, p: entryMonthPlan(b) })).filter((x) => x.p && monthPerGB(x.p!) != null).sort((x, y) => monthPerGB(x.p!)! - monthPerGB(y.p!)!);
+// 首页导读中九家品牌的价格（全部从套餐资料计算，不手写数字）
+const NINE = ['lingdongyun', 'muguang', 'weifeng', 'feimaoyun', 'dalaoyun', 'flyv', 'langwang', 'yinxingren', 'tiziyun'];
+const N: Record<string, any> = {};
+for (const s of NINE) { const b = top12.find((x) => x.slug === s); N[s] = { b, m: entryMonthPlan(b), y: smallYearPlan(b) }; }
+const per = (u) => (u === '30days' ? ' 30 天' : '月');
+const mo = (s) => '月付 ' + fmt(N[s].m.prices.month) + '（每' + per(N[s].m.trafficUnit) + ' ' + N[s].m.trafficGB + ' GB）';
+const yr = (s) => { const y = N[s].y; return y ? '年付小包“' + y.name + '”' + fmt(y.prices.year) + '/年（每' + per(y.trafficUnit) + ' ' + y.trafficGB + ' GB），折合每月约 ' + fmt(y.prices.year / 12) : '暂无年付小包资料'; };
+const perGBOf = (s) => monthPerGB(N[s].m);
+const p1Max = Math.ceil(Math.max(...['lingdongyun', 'dalaoyun', 'muguang', 'yinxingren'].map((s) => N[s].m.prices.month ?? 0)));
+const weifengLowest =NINE.every((s) => perGBOf('weifeng') <= perGBOf(s));
+const ipBrands = top12.filter((b) => ipClaim(b).some((c) => c !== '独享 / 独立 IP 定制'));
+
+const title = '机场推荐 - 机场推荐年鉴、优质机场排行榜与品牌测评指南';
+const description = '机场推荐年鉴，持续整理优质机场品牌、机场排行榜、套餐价格、节点线路、网络稳定性及真实测速资料，提供品牌对比、使用场景分析与长期选购指南，帮助读者了解不同机场的服务特点及适用需求。';
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_URL + '/#website', url: SITE_URL + '/', name: SITE_NAME, inLanguage: 'zh-CN', description, publisher: { '@id': SITE_URL + '/#organization' },
+    potentialAction: { '@type': 'SearchAction', target: SITE_URL + '/search/?q={search_term_string}', 'query-input': 'required name=search_term_string' } },
+  { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE_URL + '/#organization', name: SITE_NAME, url: SITE_URL + '/', logo: { '@type': 'ImageObject', url: SITE_URL + '/favicon.svg' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: '机场推荐：编辑指定的 12 个重点品牌（编辑展示顺序）', itemListOrder: 'https://schema.org/ItemListUnordered',
+    itemListElement: top12.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: label(b), url: SITE_URL + brandUrl(b) })) },
+];
+---
+<Base title={title} description={description} path="/" schema={schema}>
+  <h1 class="home-h1">机场推荐</h1>
+  <p class="home-sub">机场推荐年鉴｜优质机场品牌、节点测速资料与长期选购指南</p>
+
+  <section aria-label="编辑导读">
+    <p>机场推荐年鉴是一份长期更新的机场品牌研究与网络服务选购指南，围绕机场推荐、机场排行榜、套餐价格、节点线路、网络稳定性、IP 质量及客户端兼容性等核心内容，持续整理不同机场品牌的服务资料、测速资料与使用场景，为读者提供具有参考价值的机场推荐资讯。</p>
+    <p>本站重点关注的机场推荐名单里，我最先看两件事：最低套餐价格和线路类型。<a href="/brands/lingdongyun/">{label(N.lingdongyun.b)}</a>主打 IEPL 专线加 BGP 智能调度，入门{mo('lingdongyun')}，{yr('lingdongyun')}；<a href="/brands/dalaoyun/">{label(N.dalaoyun.b)}</a>是 IEPL 机场，入门{mo('dalaoyun')}，{yr('dalaoyun')}；<a href="/brands/muguang/">{label(N.muguang.b)}</a>采用 BGP 智能路由加 IPLC 专线出口，入门{mo('muguang')}，{yr('muguang')}；<a href="/brands/yinxingren/">{label(N.yinxingren.b)}</a>为全节点 IEPL 专线，入门{mo('yinxingren')}，{yr('yinxingren')}。如果你在找入门门槛低的<a href="/cheap/">便宜机场</a>，这四家的月付都在 ¥{p1Max} 以内。</p>
+    <p>看重单价的读者，可以先比较每 GB 成本。<a href="/brands/weifeng/">{label(N.weifeng.b)}</a>是全 IPLC 专线的 IPLC 机场，入门{mo('weifeng')}，入门档每 GB 约 {fmt(perGBOf('weifeng'), 3)}，{weifengLowest ? '是这九家里入门单价最低的，' : ''}{yr('weifeng')}，所有设备共用一份流量，属于典型的<a href="/value/">高性价比机场</a>；<a href="/brands/feimaoyun/">{label(N.feimaoyun.b)}</a>同样是全 IPLC 专线，列出 {N.feimaoyun.b.regions.length} 个节点地区，入门{mo('feimaoyun')}，另有{yr('feimaoyun')}。两家都是不限设备的专线机场，适合想控制每月花费、又希望使用专线的用户。</p>
+    <p>流量需求大、或更在意客户端好不好用的读者，可以看另外三家。<a href="/brands/langwang/">{label(N.langwang.b)}</a>是企业级 IEPL 专线的大流量机场，入门{mo('langwang')}，最高档每月 {maxMonthlyTraffic(N.langwang.b)} GB，{yr('langwang')}；<a href="/brands/flyv/">{label(N.flyv.b)}</a>在香港、台湾使用 IEPL 专线，日本、新加坡为 IPLC / IEPL，官方客户端登录即用，入门{mo('flyv')}，最高每月 {maxMonthlyTraffic(N.flyv.b)} GB，{yr('flyv')}；<a href="/brands/tiziyun/">{label(N.tiziyun.b)}</a>按用量分档，初阶为基础中转、高阶为 IEPL 专线，入门{mo('tiziyun')}，{yr('tiziyun')}。以上价格均为 {DATA_SNAPSHOT} 资料快照中的标价，不含优惠码；“折合每月”只是年付总价 ÷ 12 的换算，需一次付清全年费用，不是实际月付价格。更多机场品牌推荐见<a href="/best/">好用的机场</a>与<a href="/pricing/">机场套餐价格</a>对照，挑选步骤见<a href="/guides/">机场选购指南</a>。各品牌页中的购买链接含推广参数，本站可能获得推广佣金，目前没有登记其他品牌利益关系，详见<a href="/affiliate-disclosure/">推广与利益披露</a>。</p>
+    <p>无论您正在寻找适合日常使用的机场、关注长期网络稳定性、追求高性价比套餐，还是对海外影音、跨境办公、AI 工具使用及出口 IP 质量存在特定需求，都可以通过本站的机场推荐目录、品牌档案及测速研究资料，进一步了解各类机场的服务特点。</p>
+    <p>机场推荐年鉴不局限于特定年份，由编辑 {AUTHOR.displayName}持续维护，通过品牌资料核查、套餐变化记录、测速资料整理、网络质量观察及原创专题研究，不断完善机场推荐资料库，为不同预算及使用需求的读者提供长期选购参考。目前本站的测速资料均来自品牌方或资料库提供的截图与记录，本站自有的节点测试与 IP 质量检测正在规划中，开展后将按<a href="/methodology/">研究方法</a>公开原始证据。</p>
+  </section>
+
+  <Disclosure />
+
+  <h2 id="top12">重点推荐品牌简介</h2>
+  <p class="small">以下 12 家为编辑指定的展示顺序，不是基于统一测试的性能排名；本站尚无自有测试，满分 100 的总分暂无评分，下方表格只显示按公开资料计算的资料评分（满分 45）。价格为 {DATA_SNAPSHOT} 资料快照中的标价（人民币，不含优惠码）。</p>
+  <div class="bcards">
+    {top12.map((b, i) => <BrandCard brand={b} index={i + 1} level={3} variant="home" />)}
+  </div>
+
+  <h2 id="ranking">机场推荐排行榜与核心对比</h2>
+  <p>下表把 12 家品牌的核心资料放在一起。“序号”是编辑指定的展示顺序；“资料评分”按本站<a href="/methodology/#score">资料评分细则</a>从品牌公开资料自动计算，只含套餐性价比、客户端兼容性、客服与售后、信息透明度 4 个维度（满分 45）；网络稳定性、节点及线路质量、服务可靠性共 55 分需要测试或运营记录，资料不足，不计分，所以资料评分不代表网络速度或稳定性。点击分数可查看逐项得分。完整排行榜说明见<a href="/ranking/">机场排行榜</a>。</p>
+  <div class="tbl-wrap"><table class="tbl-rank">
+    <caption>资料来源：《机场资料库（34 家）》，{DATA_SNAPSHOT} 快照；线路与 IP 说明为品牌宣称。</caption>
+    <colgroup><col class="c-no" /><col class="c-brand" /><col class="c-score" /><col class="c-pos" /><col class="c-m" /><col class="c-y" /><col class="c-t" /><col class="c-node" /><col class="c-line" /></colgroup>
+    <thead><tr><th class="n">序号</th><th>品牌</th><th class="score-col">资料评分<span class="score-col__sub">满分 45</span></th><th>核心定位（品牌说明）</th><th class="n">入门<br />月付</th><th class="n">入门<br />年付</th><th class="n">每月<br />最高流量</th><th>节点 /<br />地区</th><th>线路</th></tr></thead>
+    <tbody>{top12.map((b, i) => { const m = entryMonthPlan(b); const y = entryYearPlan(b); const s = scoreBrand(b); return (
+      <tr><td class="n">{i + 1}</td><td class="nw"><a href={brandUrl(b)}>{label(b)}</a></td>
+        <td class="score-col"><a class="score-badge" href={`/methodology/#score-${b.slug}`} title="查看逐项得分">{s.total} / {s.max}</a><span class="score-bar" aria-hidden="true"><span style={`width:${Math.round((s.total / s.max) * 100)}%`}></span></span></td>
+        <td>{b.positioning}</td>
+        <td class="n">{m ? fmt(m.prices.month) : '—'}</td><td class="n">{y ? fmt(y.prices.year) : '—'}</td><td class="n">{maxMonthlyTraffic(b) ?? '—'} GB</td>
+        <td>{b.nodeTotal ?? '—'} 个 / {b.regions.length} 地区</td><td>{lineFamily(b).map((f) => <span class="cell-line">{f}</span>)}</td></tr>); })}
+    </tbody></table></div>
+
+  <h3>机场品牌核心定位对比</h3>
+  <div class="tbl-wrap"><table class="tbl-pos">
+    <colgroup><col class="c-brand" /><col class="c-date" /><col class="c-proto" /><col class="c-dev" /><col class="c-refund" /><col class="c-not" /></colgroup>
+    <thead><tr><th>品牌</th><th>成立时间</th><th>协议</th><th>设备数</th><th>退款（品牌说明）</th><th>不适合谁（编辑判断）</th></tr></thead>
+    <tbody>{top12.map((b) => (<tr><td class="nw"><a href={brandUrl(b)}>{label(b)}</a></td><td class="kw">{b.founded ?? '—'}</td>
+      <td>{b.protocol ? b.protocol.split('、').map((p) => <span class="cell-line">{p}</span>) : '—'}</td><td>{b.devices}</td><td>{b.refund ?? '—'}</td><td>{b.editorial?.notFor}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 id="directory">全部机场品牌目录</h2>
+  <p>本站共收录 {allBrands.length} 家品牌。前 12 家有独立品牌页；其余 {others.length} 家的核心资料列在<a href="/brands/">品牌大全</a>，独立页面在编辑分析完成后上线。</p>
+  <p>{others.map((b, i) => <>{i > 0 && '、'}<a href={brandUrl(b)}>{label(b)}</a></>)}</p>
+
+  <h3>真实品牌资料统计</h3>
+  <ul class="list-plain">
+    <li>收录品牌 {allBrands.length} 家，套餐条目 {totalPlans} 个；资料快照日期 {DATA_SNAPSHOT}。</li>
+    <li>给出确切节点总数的品牌 {knownNodes.length} 家，其余写作“50+”“60+”或未给数量。</li>
+    <li>节点只覆盖香港、台湾、日本、新加坡、美国五个地区的品牌 {onlyFive} 家。</li>
+    <li>附有测速、延迟或检测记录的品牌 {withTests} 家，共 {testCount} 条记录；全部来自品牌方或资料库提供，本站自有测试 0 条。</li>
+  </ul>
+
+  <h2 id="pricing">机场套餐价格对比</h2>
+  <p>入门月付从低到高（前 12 家，周期套餐标价）：</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th>入门套餐</th><th class="n">月付</th><th class="n">每月流量</th><th class="n">月付每 GB</th><th class="n">年付</th><th class="n">年付折月价</th></tr></thead>
+    <tbody>{cheapest.map(({ b, p }) => (<tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{p!.name}</td><td class="n">{fmt(p!.prices.month)}</td><td class="n">{p!.trafficGB} GB</td><td class="n">{fmt(monthPerGB(p!), 3)}</td><td class="n">{fmt(p!.prices.year)}</td><td class="n">{fmt(yearPerMonth(p!))}</td></tr>))}</tbody>
+  </table></div>
+  <p class="small">年付折合月价＝年付总价 ÷ 12；“—”表示该套餐没有年付。全部 {totalPlans} 个套餐、筛选与计算说明见<a href="/pricing/">套餐价格专题</a>。</p>
+
+  <h3>机场年付折月价格与年付小包</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th>年付小包</th><th class="n">年费</th><th>流量</th><th class="n">折合每月</th></tr></thead>
+    <tbody>{top12.map((b) => ({ b, p: smallYearPlan(b) })).filter((x) => x.p).sort((x, y) => x.p!.prices.year! - y.p!.prices.year!).map(({ b, p }) => (
+      <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{p!.name}</td><td class="n">{fmt(p!.prices.year)}</td><td>{p!.trafficGB} GB/{p!.trafficUnit === '30days' ? '30 天' : '月'}</td><td class="n">{fmt(yearPerMonth(p!))}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 id="topics">按需求选择机场</h2>
+  <h3>性价比机场推荐</h3>
+  <p>按入门套餐的月付每 GB 成本，前 12 家中较低的是：{perGB.slice(0, 3).map(({ b, p }, i) => <>{i > 0 && '、'}<a href={brandUrl(b)}>{label(b)}</a>（{fmt(monthPerGB(p!), 3)}）</>)}。单价只在用得完流量时才有意义，详见<a href="/value/">性价比机场</a>与《<a href="/articles/value-cost-per-gb/">性价比机场推荐：价格、流量与服务成本分析</a>》。</p>
+  <h3>便宜机场推荐</h3>
+  <p>入门月付最低的三家是 {cheapest.slice(0, 3).map(({ b, p }, i) => <>{i > 0 && '、'}<a href={brandUrl(b)}>{label(b)}</a>（{fmt(p!.prices.month)}）</>)}；年付总价最低的是无忧连接 MINI ¥79/年（每月 40 GB）。低价套餐的限制见<a href="/cheap/">便宜机场</a>。</p>
+  <h3>稳定机场推荐</h3>
+  <p>稳定性需要在相同条件下多时段测试才能判断，本站目前没有这类资料，所以不发布“最稳定”名单。<a href="/stable/">稳定机场</a>页面整理了现有延迟截图中的响应率，以及判断稳定性的方法。</p>
+  <h3>好用的机场推荐</h3>
+  <p>“好用”取决于客户端、设备数、付款方式与客服。前 12 家都提供官方客户端、周期套餐不限设备；差别在 iOS 使用方式、订阅链接获取方式、付款渠道与退款条款，对照表见<a href="/best/">好用的机场</a>。</p>
+  <h3>原生 IP 机场资料专题</h3>
+  <p>前 12 家中有 {ipBrands.length} 家在资料中写明原生 IP 或住宅 IP（{ipBrands.map((b) => label(b)).join('、')}），均为品牌宣称，本站尚未检测。说明与检测方法见<a href="/native-ip/">原生 IP 机场</a>。</p>
+  <h3>按使用场景选择机场</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>使用场景</th><th>优先看的资料</th><th>可参考的品牌资料（品牌说明）</th></tr></thead>
+    <tbody>
+      <tr><td>每月用量很小、需要长期可用</td><td>年付小包年费与每月流量</td><td><a href="/brands/wuyou/">无忧连接</a> MINI ¥79/年、<a href="/brands/tiziyun/">梯子云</a> ¥89/年、<a href="/brands/feimaoyun/">飞猫云</a>学生版 ¥84/年</td></tr>
+      <tr><td>家庭多设备、流量大</td><td>大档位每 GB 成本、设备限制</td><td><a href="/brands/langwang/">浪网</a>商业 2000 GB、<a href="/brands/flyv/">FLYV</a>商业 1.8 TB、<a href="/brands/weifeng/">微风网络</a>御风 1200 GB</td></tr>
+      <tr><td>需要韩国、东南亚、欧洲出口</td><td>地区列表与各地区节点数</td><td><a href="/brands/feimaoyun/">飞猫云</a>（前 12 家中唯一列出韩国等地区）</td></tr>
+      <tr><td>主要使用 AI 工具</td><td>AI 检测记录、出口地区</td><td><a href="/brands/firefly/">Firefly</a> 有逐节点 AI 检测（香港节点检测失败），其他品牌只有服务列表</td></tr>
+      <tr><td>跨境电商、需要固定 IP</td><td>独享 / 定制线路价格与交付时间</td><td>多家提供 ¥680/月（500 GB）独享线路，<a href="/brands/feimaoyun/">飞猫云</a>定制 ¥550/月</td></tr>
+      <tr><td>想先低成本试用</td><td>月付入门价、退款条款</td><td><a href="/brands/dalaoyun/">大佬云</a> ¥19.99、<a href="/brands/wuyou/">无忧连接</a> ¥19；注意微风网络不支持退款</td></tr>
+    </tbody></table></div>
+  <h3>机场智能搜索与品牌筛选</h3>
+  <p>在页面顶部的搜索框输入品牌名或问题即可站内搜索；<a href="/pricing/">套餐价格</a>页面提供按品牌、预算、流量、地区、线路和计费方式筛选的表格，筛选前的完整数据直接写在页面 HTML 中。</p>
+
+  <h2 id="research">测速资料与网络研究</h2>
+  <h3>节点测速资料</h3>
+  <p>资料库附有 6 张节点延迟截图，分别测于凌晨、早间、午间、下午、傍晚与晚间，另有品牌方 MiaoKo 测速、流媒体与 AI 检测，以及 IPCheck.ing 单节点测速记录。不同截图的测试时段和网络不同，不能横向比较。全部记录见<a href="/speedtest/">测速资料</a>。</p>
+  <h3>节点地区分布</h3>
+  <div class="tbl-wrap"><table><caption>34 家品牌中列出该地区的品牌数（不含未给出地区名的情况）</caption>
+    <thead><tr>{regionRows.map(([n]) => <th>{n}</th>)}</tr></thead>
+    <tbody><tr>{regionRows.map(([, c]) => <td class="n">{c}</td>)}</tr></tbody></table></div>
+  <p>各品牌的地区节点数见<a href="/nodes/">节点研究</a>。</p>
+  <h3>网络稳定性、线路类型与 IP 质量研究</h3>
+  <p>34 家品牌的线路标注中，提到 IPLC 的 {lineCount['IPLC'] ?? 0} 家、IEPL 的 {lineCount['IEPL'] ?? 0} 家、BGP 优化的 {lineCount['BGP 优化'] ?? 0} 家、中转的 {lineCount['中转'] ?? 0} 家（一家可以有多种标注）。线路说明见<a href="/network/">网络线路</a>；稳定性与 IP 质量研究目前只有方法与品牌宣称整理，本站检测开展后补充结果。</p>
+
+  <h2 id="almanac">机场推荐年鉴档案</h2>
+  <p>年鉴按日期保存品牌资料，变化时保留旧值。目前已建立 <a href="/almanac/2026/">2026 年基准档案</a>（{DATA_SNAPSHOT}），记录 34 家品牌的价格、节点数量、线路与政策。</p>
+  <ul class="list-plain">
+    <li><strong>品牌发展年鉴</strong>：资料库中写明成立时间的品牌，最早为光速云（2020 年），微风网络、飞猫云、跨界云、U1S1 为 2023 年，前 12 家多数为 2026 年成立。</li>
+    <li><strong>历史价格年鉴</strong>：{DATA_SNAPSHOT} 为初始基准，尚无价格变化记录。</li>
+    <li><strong>节点变化年鉴</strong>：记录各品牌节点数及其来源；梯子云已有“60+ 个 / 后续客户端记录 50 个”两条历史记录。</li>
+    <li><strong>品牌服务观察档案</strong>：退款、客服、付款方式的 2026-12-09 基准。</li>
+  </ul>
+  <p>十大年鉴系统说明见<a href="/almanac/">年鉴档案</a>。</p>
+
+  <h2 id="articles">原创研究文章</h2>
+  <ArticleList items={arts} />
+  <p class="small">文章分类：<a href="/guides/">选购指南</a>｜<a href="/wiki/">知识百科</a>｜<a href="/clients/">客户端知识</a>｜<a href="/risk/">风险观察</a>｜<a href="/archive/">文章归档</a></p>
+
+  <h3>机场最新资讯</h3>
+  <ul class="list-plain">{updates.map((u) => <li><span class="small">{u.date}｜{u.type}</span> {u.href ? <a href={u.href}>{u.title}</a> : u.title}</li>)}</ul>
+  <p class="small">资讯只记录真实发生的资料变化与本站更新，见<a href="/news/">最新资讯</a>。</p>
+
+  <h3>机场知识百科与客户端知识</h3>
+  <ul class="list-plain">
+    {[...by('network'), ...by('nodes'), ...by('speedtest'), ...by('ip'), ...by('clients')].map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}
+  </ul>
+  <h3>风险观察中心</h3>
+  <p>风险观察只记录有可靠来源的服务异常与风险事件。截至 {DATA_SNAPSHOT}，本站尚未收录任何事件记录；购买前的风险检查方法见《<a href="/articles/judge-recommendation-credibility/">机场推荐榜单如何判断信息是否可信？</a>》与<a href="/risk/">风险观察</a>。</p>
+
+  <h2 id="faq">机场推荐常见问题</h2>
+  <dl class="faq">{homeFaq.map((f) => <><dt>{f.q}</dt><dd>{f.a}</dd></>)}</dl>
+  <p>全部 80 个问题见<a href="/faq/">常见问题</a>。</p>
+
+  <h2 id="updates">年鉴更新日志</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>类型</th><th>内容</th></tr></thead>
+    <tbody>{updates.map((u) => <tr><td>{u.date}</td><td>{u.type}</td><td>{u.title}</td></tr>)}</tbody></table></div>
+
+  <h2 id="author">作者 {AUTHOR.displayName}及编辑规范</h2>
+  <p>{AUTHOR.bioShort}</p>
+  <p>本站文章由 AI 协助起草与整理，由 Kelvin 审阅定稿并负责；所有数字取自资料库原文，不生成、估算或补齐测试数据。编辑规则见<a href="/editorial-policy/">编辑规范</a>、<a href="/methodology/">研究方法</a>、<a href="/sources/">资料来源</a>与<a href="/corrections/">更正记录</a>，作者资料见<a href={AUTHOR.url}>作者页</a>。</p>
+</Base>

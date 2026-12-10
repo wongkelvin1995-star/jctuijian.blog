@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.indexnow/state.json
+.indexnow/log/
+
+# 内部原始资料（作者档案、原始资料库），不进入仓库
+source-materials/
+# 本地工具配置
+.claude/

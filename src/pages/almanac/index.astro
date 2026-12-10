@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { SYSTEMS, baselineRecords } from '../../lib/almanac';
+import { articlesBy } from '../../lib/content';
+import { DATA_SNAPSHOT } from '../../data/site';
+const countBy = (t: string) => baselineRecords.filter((r) => r.type === t).length;
+const map: Record<string, string> = { brand: '品牌发展', price: '套餐价格', nodes: '节点数量', speed: '网络测速', line: '网络线路', rec: '品牌推荐', policy: '服务政策', promo: '优惠资讯' };
+const arts = await articlesBy((a) => a.data.category === 'almanac');
+---
+<Base title="机场推荐年鉴档案：十大年鉴研究系统与历史快照｜机场推荐年鉴" description={`机场推荐年鉴的历史档案：品牌发展、套餐价格、节点数量、测速、线路、IP、推荐调整、服务政策、优惠与风险十类年鉴，按日期保存快照，初始基准为 ${DATA_SNAPSHOT}。`} path="/almanac/" crumbs={[{ name: '年鉴档案', href: '/almanac/' }]}>
+  <h1>机场推荐年鉴档案</h1>
+  <p>年鉴是本站区别于普通推荐页面的部分：资料按日期保存为快照，变化时新增记录而不覆盖旧值。每条记录包含品牌、记录类型、旧值、新值、记录日期、来源、编辑备注与核实状态。</p>
+  <p class="box"><strong>当前状态：</strong>本站只有 {DATA_SNAPSHOT} 一个时间点的资料，因此所有记录都是“初始基准”（旧值为空），没有任何变化趋势。本站不会用单一时间点的资料推断涨跌或增减。</p>
+  <h2>十大年鉴研究系统</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>系统</th><th>记录内容</th><th class="n">基准记录数</th><th>状态</th></tr></thead>
+    <tbody>{SYSTEMS.map((s) => { const n = map[s.id] ? countBy(map[s.id]) : 0; return <tr><td>{s.name}</td><td>{s.desc}</td><td class="n">{n}</td><td>{n ? `${DATA_SNAPSHOT} 初始基准` : s.id === 'ip' ? '暂无检测资料' : s.id === 'risk' ? '暂无可靠来源的事件记录' : '—'}</td></tr>; })}</tbody></table></div>
+  <h2>年度档案</h2>
+  <ul class="list-plain"><li><a href="/almanac/2026/">2026 年基准档案</a>：34 家品牌、{baselineRecords.length} 条基准记录（{DATA_SNAPSHOT}）。</li></ul>
+  <p class="small">未来年份的档案只在当年真实积累资料后建立，不提前建立空页面。优惠码与折扣的当前资料见<a href="/news/">机场资讯</a>，站点更新见<a href="/updates/">更新中心</a>。</p>
+  <h2>年鉴相关文章</h2>
+  <ArticleList items={arts} />
+</Base>

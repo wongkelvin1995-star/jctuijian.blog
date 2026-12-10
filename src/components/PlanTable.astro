@@ -1,0 +1,26 @@
+---
+import type { Plan } from '../lib/brands';
+import { fmt, unitText, yearPerMonth, monthPerGB, yearPerGB, oncePerGB } from '../lib/brands';
+interface Props { plans: Plan[]; caption?: string }
+const { plans, caption } = Astro.props;
+const groups = [...new Set(plans.map((p) => p.group))];
+---
+{groups.map((g) => { const ps = plans.filter((p) => p.group === g); const isOnce = ps.every((p) => p.trafficUnit === 'once'); return (
+  <div class="tbl-wrap"><table>
+    <caption>{g}{caption ? `｜${caption}` : ''}</caption>
+    {isOnce ? (
+      <>
+      <thead><tr><th>套餐</th><th class="n">流量</th><th class="n">价格</th><th class="n">每 GB</th><th>说明</th></tr></thead>
+      <tbody>{ps.map((p) => <tr><td>{p.name}</td><td class="n">{p.trafficGB ?? '—'} GB</td><td class="n">{fmt(p.prices.once)}</td><td class="n">{fmt(oncePerGB(p), 3)}</td><td>{p.note ?? ''}</td></tr>)}</tbody>
+      </>
+    ) : (
+      <>
+      <thead><tr><th>套餐</th><th class="n">流量</th><th class="n">月付</th><th class="n">季付</th><th class="n">半年付</th><th class="n">年付</th><th class="n">两年 / 三年付</th><th class="n">年付折月价</th><th class="n">每 GB（月付 / 年付）</th><th>说明</th></tr></thead>
+      <tbody>{ps.map((p) => <tr><td>{p.name}</td><td class="n">{p.trafficGB != null ? `${p.trafficGB} ${unitText(p.trafficUnit)}` : '—'}</td>
+        <td class="n">{fmt(p.prices.month)}</td><td class="n">{fmt(p.prices.quarter)}</td><td class="n">{fmt(p.prices.half)}</td><td class="n">{fmt(p.prices.year)}</td>
+        <td class="n">{p.prices.biennial || p.prices.triennial ? `${fmt(p.prices.biennial)} / ${fmt(p.prices.triennial)}` : '—'}</td>
+        <td class="n">{fmt(yearPerMonth(p))}</td><td class="n">{fmt(monthPerGB(p), 3)} / {fmt(yearPerGB(p), 3)}</td><td>{p.note ?? ''}</td></tr>)}</tbody>
+      </>
+    )}
+  </table></div>); })}
+<p class="small">价格为资料库标价（人民币，不含优惠码）。年付折月价＝年付 ÷ 12；年付每 GB＝年付 ÷（每期流量 × 12），按 30 天刷新的套餐同样按 12 期计算；“—”表示资料库未列出或不提供。</p>

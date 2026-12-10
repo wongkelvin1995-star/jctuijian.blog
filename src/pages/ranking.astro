@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import BrandCard from '../components/BrandCard.astro';
+import VerifyBadge from '../components/VerifyBadge.astro';
+import { scoreBrand } from '../lib/score';
+import { top12, brandUrl, label, fmt, entryMonthPlan, monthPerGB, maxMonthlyTraffic } from '../lib/brands';
+import { SITE_URL, DATA_SNAPSHOT } from '../data/site';
+const dims = [
+  ['网络稳定性', 25, '多时段的连接与掉线记录、高峰时段表现', '不计分（无自有测试）'],
+  ['节点及线路质量', 20, '节点地区与线路资料、延迟与速度测试', '不计分（无自有测试）'],
+  ['套餐性价比', 20, '已核实的价格、流量、周期与限制条件', '计入资料评分：按每 GB 成本、入门价与计费方式计算'],
+  ['客户端兼容性', 10, '支持的系统与客户端、订阅导入的实际验证', '计入资料评分：按品牌公布的系统与导入政策计算（未实测）'],
+  ['服务可靠性', 10, '运营记录、公告与故障处理记录', '不计分（无运营记录）'],
+  ['客服与售后', 10, '客服渠道、响应记录、退款条款', '计入资料评分：按品牌公布的渠道、时间与退款条款计算（无响应记录）'],
+  ['信息透明度', 5, '官网信息完整度、条款与变更公告', '计入资料评分：按 10 项核心资料的公开程度计算'],
+];
+const schema = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '机场排行榜：编辑展示顺序', itemListElement: top12.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: label(b), url: SITE_URL + brandUrl(b) })) }];
+---
+<Base title="机场排行榜：12 家重点机场的编辑顺序、资料与评分状态｜机场推荐年鉴" description={`机场推荐年鉴的机场排行榜与机场排名说明：12 家重点品牌的编辑展示顺序、核心资料对照与七维评价模型的评分状态，资料快照 ${DATA_SNAPSHOT}。`} path="/ranking/" schema={schema} crumbs={[{ name: '机场排行榜', href: '/ranking/' }]}>
+  <h1>机场排行榜</h1>
+  <p>本页有两套内容，含义不同，请分开阅读：第一套是<strong>编辑指定的展示顺序</strong>；第二套是<strong>基于资料的评价体系</strong>及每个品牌目前的评分状态。两者互不影响：编辑顺序由编辑指定；满分 100 的总分因为缺少测试资料尚未产生，目前只按公开资料计算 4 个维度的资料评分。</p>
+  <Disclosure />
+  <h2>第一套：编辑展示顺序</h2>
+  <p>以下顺序由编辑指定，不是基于统一测试的性能排名，也没有使用任何用户投票。灵动云排在第一位是编辑的展示安排；推广佣金不作为排序或评分的依据。</p>
+  <div class="tbl-wrap"><table><thead><tr><th class="n">序号</th><th>品牌</th><th class="n">入门月付</th><th class="n">入门每 GB</th><th class="n">每月最高流量</th><th class="n">节点</th><th>资料状态</th></tr></thead>
+    <tbody>{top12.map((b, i) => { const p = entryMonthPlan(b); return <tr><td class="n">{i + 1}</td><td><a href={brandUrl(b)}>{label(b)}</a></td><td class="n">{p ? fmt(p.prices.month) : '—'}</td><td class="n">{p ? fmt(monthPerGB(p), 3) : '—'}</td><td class="n">{maxMonthlyTraffic(b)} GB</td><td class="n">{b.nodeTotal ?? '—'}</td><td><VerifyBadge brand={b} prefix={false} /></td></tr>; })}</tbody></table></div>
+  <h3>12 家品牌推荐卡片</h3>
+  <p class="small">每张卡片列出最低套餐、节点、线路、倍率、编辑推荐理由、购买前需要确认的事项、资料状态与来源。品牌名称链接到品牌详情页。</p>
+  <div class="bcards">{top12.map((b, i) => <BrandCard brand={b} index={i + 1} level={3} variant="ranking" />)}</div>
+
+  <h2>第二套：基于资料的评价体系</h2>
+  <p>评价模型满分 100 分。每个维度的分数必须能指向具体资料；资料不足的维度不计分，不估分、不取平均、不参照同类品牌推算；七个维度全部完成才给满分 100 的总分。推广返利不影响评分与排序。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>维度</th><th class="n">分值</th><th>所需资料</th><th>12 家品牌目前的状态</th></tr></thead>
+    <tbody>{dims.map(([n, s, r, st]) => <tr><td>{n}</td><td class="n">{s}</td><td>{r}</td><td>{st}</td></tr>)}</tbody></table></div>
+  <p><strong>结论：12 家品牌满分 100 的总分均为“暂无评分”。</strong>本站不会为了让页面看起来完整而倒推分数。能用公开资料核对的 4 个维度（共 45 分）按<a href="/methodology/#score">资料评分细则</a>自动计算：</p>
+  <div class="tbl-wrap"><table><thead><tr><th class="n">编辑序号</th><th>品牌</th><th class="n">资料评分</th>{scoreBrand(top12[0]).dims.map((d) => <th class="n">{d.name}（{d.max}）</th>)}</tr></thead>
+    <tbody>{top12.map((b, i) => { const s = scoreBrand(b); return <tr><td class="n">{i + 1}</td><td><a href={brandUrl(b)}>{label(b)}</a></td><td class="n"><a href={`/methodology/#score-${b.slug}`}><strong>{s.total}</strong> / {s.max}</a></td>{s.dims.map((d) => <td class="n">{d.got}</td>)}</tr>; })}</tbody></table></div>
+  <p class="small">资料评分依据品牌公开说明，不是本站测试结果，不代表网络速度或稳定性；表格按编辑序号排列，不按分数排序。</p>
+
+  <h2>编辑顺序与资料表现的差异</h2>
+  <p>在可以核对的单项指标上，编辑顺序与资料并不一致。例如入门档每 GB 成本最低的是排第 3 的微风网络；每月最高流量最大的是排第 7 的浪网（2000 GB）；长周期折扣最深的是排第 4 的飞猫云与排第 12 的全球云（都是年付 8 折、三年付 6 折）；而排第 1 的灵动云入门档每 GB ¥0.20，在 12 家中偏高。读者应以自己最看重的指标为准，参考<a href="/value/">性价比</a>、<a href="/cheap/">便宜机场</a>、<a href="/compare/">品牌对比</a>等单项页面。</p>
+  <p>延伸阅读：《<a href="/articles/how-to-read-jichang-ranking/">机场排行榜应该怎么看？</a>》</p>
+</Base>

@@ -1,0 +1,10 @@
+---
+// 统一头像（Kelvin-Author-Profile.md 01）：卡片与侧栏 96×96，作者页 160×160。
+// 头像文件未放入项目前，显示文字占位，不使用其他图片代替。
+import { AUTHOR } from '../data/author';
+interface Props { size?: 96 | 160; lazy?: boolean }
+const { size = 96, lazy = true } = Astro.props;
+---
+{AUTHOR.avatar
+  ? <img class="avatar-img" src={AUTHOR.avatar} alt={AUTHOR.avatarAlt} width={size} height={size} loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+  : <span class="avatar" style={`width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px`} role="img" aria-label={AUTHOR.avatarAlt}>K</span>}

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { allBrands, brandUrl, label, lineFamily } from '../lib/brands';
+import { articlesBy } from '../lib/content';
+const fams = ['IEPL', 'IPLC', 'BGP 优化', '中转', '直连'];
+const counts = fams.map((f) => ({ f, n: allBrands.filter((b) => lineFamily(b).includes(f)).length }));
+const protoCount: Record<string, number> = {};
+for (const b of allBrands) for (const p of (b.protocol ?? '').split(/[、,，]/).map((s) => s.replace(/（.*?）/g, '').trim()).filter(Boolean)) protoCount[p] = (protoCount[p] ?? 0) + 1;
+const arts = await articlesBy((a) => a.data.category === 'network');
+---
+<Base title="机场网络线路研究：IEPL、IPLC、BGP 与中转线路资料｜机场推荐年鉴" description="整理 34 家机场品牌标注的线路类型与协议，统计 IEPL、IPLC、BGP 优化与中转的分布，并说明线路标注的局限与网络稳定性研究的现状。" path="/network/" crumbs={[{ name: '网络线路', href: '/network/' }]}>
+  <h1>机场网络线路研究</h1>
+  <p>线路类型描述的是数据从国内入口到境外节点经过的路径。本页原样列出 34 家品牌的线路与协议说明。<strong>线路类型均为品牌宣称，本站未核验</strong>；节点名称中的“IEPL”等字样也不等于经过核验。</p>
+  <Disclosure />
+  <h2>线路标注统计</h2>
+  <div class="tbl-wrap"><table><caption>一家品牌可以有多种标注</caption><thead><tr>{counts.map(({ f }) => <th class="n">{f}</th>)}</tr></thead><tbody><tr>{counts.map(({ n }) => <td class="n">{n}</td>)}</tr></tbody></table></div>
+  <h2>协议统计</h2>
+  <div class="tbl-wrap"><table><thead><tr>{Object.keys(protoCount).map((p) => <th class="n">{p}</th>)}</tr></thead><tbody><tr>{Object.values(protoCount).map((n) => <td class="n">{n}</td>)}</tr></tbody></table></div>
+  <h2>各品牌线路说明</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>线路类型（品牌宣称）</th><th>协议</th><th>倍率</th></tr></thead>
+    <tbody>{allBrands.map((b) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{b.lineType ?? '—'}</td><td>{b.protocol ?? '—'}</td><td>{b.multiplier ?? '未列出'}</td></tr>)}</tbody></table></div>
+  <h2>网络稳定性研究现状</h2>
+  <p>线路类型只能说明设计上的差异，实际稳定性要靠相同条件下的多时段测试。本站目前没有这类资料，稳定性评估显示“待评估”。现有的延迟截图与限制见<a href="/stable/">稳定机场</a>与<a href="/speedtest/">测速资料</a>。</p>
+  <h2>相关文章</h2>
+  <ArticleList items={arts} />
+</Base>

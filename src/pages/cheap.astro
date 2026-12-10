@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { allBrands, brandUrl, label, fmt, entryMonthPlan, smallYearPlan, yearPerMonth } from '../lib/brands';
+import { DATA_SNAPSHOT } from '../data/site';
+const monthRows = allBrands.map((b) => ({ b, p: entryMonthPlan(b) })).filter((x) => x.p).sort((x, y) => x.p!.prices.month! - y.p!.prices.month!).slice(0, 15);
+const yearRows = allBrands.map((b) => ({ b, p: smallYearPlan(b) })).filter((x) => x.p).sort((x, y) => x.p!.prices.year! - y.p!.prices.year!).slice(0, 12);
+const tiny = allBrands.flatMap((b) => b.plans.filter((p) => p.prices.month != null && p.prices.month <= 15).map((p) => ({ b, p })));
+---
+<Base title="便宜机场推荐：月付与年付总价最低的机场套餐｜机场推荐年鉴" description={`按月付入门价与年付小包总价，列出 34 家机场品牌中价格门槛最低的套餐，并说明低价套餐的流量、线路与售后限制，资料快照 ${DATA_SNAPSHOT}。`} path="/cheap/" crumbs={[{ name: '便宜机场', href: '/cheap/' }]}>
+  <h1>便宜机场推荐</h1>
+  <p>“便宜”在本页指付出的总金额低，而不是单位流量便宜（后者见<a href="/value/">性价比机场</a>）。总价低适合想先试用、或每月用量很小的读者，但低价套餐通常伴随流量少、周期受限或线路层级较低。</p>
+  <Disclosure />
+  <h2>月付入门价最低的 15 个品牌</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>套餐</th><th class="n">月付</th><th class="n">每月流量</th><th>线路（品牌宣称）</th><th>退款（品牌说明）</th></tr></thead>
+    <tbody>{monthRows.map(({ b, p }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{p!.name}</td><td class="n">{fmt(p!.prices.month)}</td><td class="n">{p!.trafficGB} GB</td><td>{b.lineType}</td><td>{b.refund ?? '—'}</td></tr>)}</tbody></table></div>
+  {tiny.length > 0 && <>
+    <h3>¥15 及以下的月付小包</h3>
+    <p>{tiny.map(({ b, p }, i) => <>{i > 0 && '；'}<a href={brandUrl(b)}>{label(b)}</a> {p.name} {fmt(p.prices.month)}（{p.trafficGB ?? '—'} GB）</>)}。这类小包流量少，其中部分在资料库中直接命名为体验或试用小包，购买前应确认是否可续费。</p>
+  </>}
+  <h2>年付总价最低的年付小包</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>套餐</th><th class="n">年费</th><th class="n">每期流量</th><th class="n">折合每月</th></tr></thead>
+    <tbody>{yearRows.map(({ b, p }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{p!.name}</td><td class="n">{fmt(p!.prices.year)}</td><td class="n">{p!.trafficGB ?? '—'} GB</td><td class="n">{fmt(yearPerMonth(p!))}</td></tr>)}</tbody></table></div>
+  <h2>便宜套餐的常见限制</h2>
+  <ul class="list-plain">
+    <li><strong>只有月付：</strong>大佬云 ¥19.99 与 ¥25 两档只提供月付。</li>
+    <li><strong>线路层级：</strong>梯子云 ¥25 入门档为“基础中转”。</li>
+    <li><strong>不可退款：</strong>微风网络写明不支持退款；梯子云未见正式退款政策。</li>
+    <li><strong>付款方式：</strong>大佬云仅支持支付宝。</li>
+    <li><strong>年付小包流量少：</strong>无忧连接 MINI 每月 40 GB，飞猫云学生版每月 50 GB。</li>
+  </ul>
+  <p>建议：便宜套餐适合用来试用；确认能用、用量稳定后，再按<a href="/value/">每 GB 成本</a>选择长期档位。参考《<a href="/articles/monthly-vs-yearly/">机场月付与年付有什么区别？</a>》。</p>
+</Base>

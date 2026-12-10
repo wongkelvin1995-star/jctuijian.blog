@@ -1,0 +1,23 @@
+---
+import CategoryPage from '../components/CategoryPage.astro';
+import { articlesBy } from '../lib/content';
+import { allBrands } from '../lib/brands';
+const items = await articlesBy((a) => a.data.category === 'risk');
+const refundListed = allBrands.filter((b) => b.refund && !/未/.test(b.refund)).length;
+---
+<CategoryPage title="机场风险观察" seoTitle="机场风险观察：跑路、停运与付款风险的识别方法｜机场推荐年鉴" description="机场风险观察：说明机场停运、跑路、长期套餐、付款与退款的风险，以及本站记录服务异常事件的标准；目前没有可靠来源的事件记录。" path="/risk/" items={items}>
+  <p>风险观察栏目记录有可靠来源的服务异常、停运与恢复情况。<strong>截至目前，本站没有收录任何风险事件</strong>：资料库中没有这类记录，本站也不会根据传闻编写。</p>
+  <h2>事件收录标准</h2>
+  <ul>
+    <li>须有可核实的来源（品牌公告、可公开访问的页面存档等），并写明来源与日期。</li>
+    <li>记录事件经过、影响范围与恢复情况，不作推测性结论。</li>
+    <li>品牌方提出异议时，按可核实资料更新，并在 <a href="/corrections/">更正记录</a> 中说明。</li>
+  </ul>
+  <h2>读者可以自行检查的风险点</h2>
+  <ul>
+    <li><strong>长周期套餐</strong>：年付、两年付、三年付折扣大，但一旦停运损失也更大。资料库中写明退款政策的品牌有 {refundListed} 家（共 {allBrands.length} 家），购买前请自行确认条款。</li>
+    <li><strong>付款方式</strong>：留意是否只能使用不可追回的付款渠道。</li>
+    <li><strong>过低的价格</strong>：远低于同类套餐的价格需要谨慎，参见 <a href="/cheap/">便宜机场</a> 的注意事项。</li>
+    <li><strong>推荐来源</strong>：推荐页面是否披露商业关系，参见 <a href="/articles/judge-recommendation-credibility/">怎样判断机场推荐是否可信</a>。</li>
+  </ul>
+</CategoryPage>

@@ -1,0 +1,94 @@
+---
+// 作者编辑页面（Kelvin-Author-Profile.md 03.5、04、06）。正文为第一人称完整版，“这里写些什么”按本站主题改写。
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { SITE_URL, SITE_NAME } from '../../data/site';
+import { AUTHOR, authorPerson } from '../../data/author';
+import { getArticles } from '../../lib/content';
+const arts = await getArticles();
+const url = SITE_URL + AUTHOR.url;
+const title = `关于 ${AUTHOR.displayName}｜${AUTHOR.identity}与${SITE_NAME}编辑`;
+const description = `${AUTHOR.displayName}是一名${AUTHOR.identity}，在${SITE_NAME}整理和分享机场与网络加速知识。了解 ${AUTHOR.name} 的兴趣方向、分享初衷、资料核对方法、推广说明与联系方式。`;
+// 作者页创建与作者资料人工修改的真实日期
+const CREATED = '2026-12-09T00:00:00+08:00';
+const MODIFIED = '2026-12-10T00:00:00+08:00';
+const person = authorPerson();
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': url + '#profilepage', url, name: title, description, inLanguage: 'zh-CN',
+    dateCreated: CREATED, dateModified: MODIFIED, isPartOf: { '@id': SITE_URL + '/#website' }, breadcrumb: { '@id': url + '#breadcrumb' }, mainEntity: { '@id': url + '#person' } },
+  person,
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_URL + '/#website', url: SITE_URL + '/', name: SITE_NAME, inLanguage: 'zh-CN' },
+];
+---
+<Base title={title} description={description} path={AUTHOR.url} ogType="profile" schema={schema} crumbs={[{ name: `作者：${AUTHOR.displayName}`, href: AUTHOR.url }]}>
+  <article>
+    <header class="author-head">
+      <Avatar size={160} lazy={false} />
+      <div>
+        <h1>{AUTHOR.displayName}· {AUTHOR.identity}</h1>
+        <p>你好，我是 {AUTHOR.name}，中文名{AUTHOR.alternateName}，一名{AUTHOR.identity}。{SITE_NAME}是我整理和分享机场与网络知识的地方，我既是这里的作者，也是内容的编辑。</p>
+      </div>
+    </header>
+
+    <section><h2>我感兴趣的方向</h2>
+      <p>我关注机场服务、网络加速技术和互联网连接体验，也喜欢做内容编辑：把零散、难懂的信息整理成读得明白的文章。</p>
+    </section>
+
+    <section><h2>为什么分享</h2>
+      <p>初衷很简单：把我了解到的网络知识整理清楚，帮助你看懂不同网络服务的特点、使用条件和选择方法，从而有更好的使用体验和选择。</p>
+    </section>
+
+    <section><h2>这里写些什么</h2>
+      <p>机场推荐年鉴的重点是“按日期留存的资料”。我在这里做几件事：</p>
+      <ul>
+        <li>整理机场品牌的公开资料，把套餐价格、流量、节点地区、线路类型、客户端与售后政策放进可以对照的表格，见 <a href="/brands/">品牌大全</a> 与 <a href="/pricing/">套餐价格库</a>。</li>
+        <li>把同一时间点的资料保存为年鉴快照，以后资料变化时新增记录、不覆盖旧值，见 <a href="/almanac/">年鉴档案</a>。目前只有 2026-12-09 这一个时间点，所以还没有任何变化趋势。</li>
+        <li>解释原生 IP、专线、延迟这类概念，以及怎样看测速截图、怎样算每 GB 成本，见 <a href="/articles/">全部文章</a>。</li>
+        <li>把资料里前后矛盾的地方公开列出来，而不是悄悄改掉，见 <a href="/sources/">资料来源与资料审计</a>。</li>
+      </ul>
+      <p>我会尽量讲清原理和取舍，而不是只给一个结论。</p>
+    </section>
+
+    <section><h2>我怎样写内容</h2>
+      <ul>
+        <li><strong>内容真实</strong>：不编造数据、评价和经历。没有做过的测试，不会写成测试结论。</li>
+        <li><strong>来源清楚</strong>：写明资料来自哪里、是什么时候的资料。服务商自己的说法，会注明是对方的说法。</li>
+        <li><strong>关系透明</strong>：涉及商业合作或推广的内容，会单独、如实地说明。</li>
+      </ul>
+    </section>
+
+    <section><h2>资料怎样核对</h2>
+      <p>品牌名称、官网入口、套餐价格、流量额度、线路类型、退款政策等信息，我会逐项核对后再写，并标明“已核实”“待核实”或“资料已过期”。价格和线路会变，所以文章里会注明资料的时间。具体做法见 <a href="/methodology/">研究方法</a> 与 <a href="/editorial-policy/">编辑规范</a>。</p>
+    </section>
+
+    <section><h2>关于推荐与评分</h2>
+      <p>推荐会写明依据，也会写明不适合哪些人。评分只依据可验证的资料；目前我还没有做系统的测试，所以暂不给任何品牌打满分 100 的总分；首页显示的资料评分只按公开资料计算套餐、客户端、客服售后与资料公开程度 4 项，规则写在研究方法页。</p>
+    </section>
+
+    <section><h2>发布前的检查</h2>
+      <p>每篇文章发布前，我会检查标题与正文是否一致、时间是否真实、资料来源是否齐全，以及该披露的关系是否已经披露。文章由 AI 协助起草与整理，由我审阅定稿并负责。</p>
+    </section>
+
+    <section><h2>长期目标</h2>
+      <p>我希望把这件事长期做下去：持续分享网络知识，保持内容真实，让“{AUTHOR.displayName}”成为你可以信任的来源。</p>
+    </section>
+
+    <section id="disclosure"><h2>推广与商业关系说明</h2>
+      <p>本站介绍的部分品牌与本站有商业关系，本站的品牌链接也带有推广参数：通过这些链接注册或购买时，本站可能获得返利，这些链接都标记为 <code>rel="sponsored nofollow noopener noreferrer"</code>。具体关系会在相关页面上单独说明，并在 <a href="/affiliate-disclosure/">推广与利益披露</a> 页面逐一列出。</p>
+    </section>
+
+    <section><h2>发现错误怎么办</h2>
+      <p>如果你发现文章中的信息有误或已经过期，请来信告诉我。我会先核实，确认后更正，并如实更新文章的修改时间。已发布的更正见 <a href="/corrections/">更正记录</a>。</p>
+    </section>
+
+    <section><h2>联系我</h2>
+      <p>邮箱：<a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a></p>
+    </section>
+
+    <section><h2>{AUTHOR.name} 的文章</h2>
+      <p class="small">以下为本站由 {AUTHOR.name} 撰写和编辑的全部文章，按发布时间倒序。</p>
+      <ArticleList items={arts} summary={false} />
+    </section>
+  </article>
+</Base>

@@ -1,0 +1,25 @@
+---
+import type { Brand, TestRecord } from '../lib/brands';
+import { label } from '../lib/brands';
+interface Props { brand: Brand; test: TestRecord; lazy?: boolean }
+const { brand, test, lazy = true } = Astro.props;
+const DIMS: Record<string, [number, number]> = {
+  'lingdongyun-2026-11-29-2000': [1874, 2000],
+  'muguang-2026-0100': [1327, 2000],
+  'yinxingren-2026-0700': [1331, 2000],
+  'feimaoyun-2026-1100': [1398, 2000],
+  'tiziyun-2026-1400': [1333, 2000],
+  'flyv-2026-1700': [1326, 2000],
+};
+const [w, h] = DIMS[test.image!] ?? [1330, 2000];
+---
+<figure id={`fig-${test.image}`}>
+  <a href={`/images/speedtest/${test.image}.webp`}>
+    <img src={`/images/speedtest/${test.image}.webp`} width={w} height={h} loading={lazy ? 'lazy' : 'eager'} decoding="async"
+      alt={`${label(brand)}节点延迟截图：${test.date}，北京时间 ${test.time}，${test.summary.split('；')[0].replace(/。$/, '')}`} />
+  </a>
+  <figcaption>
+    图：{label(brand)} 节点延迟截图（{test.date}，北京时间 {test.time}，中国测试，未注明省市与运营商）。来源：{test.source}。
+    读数为客户端显示的节点延迟，不含带宽与下载速度；图中标题、“适合购买人群”等文字为制图方原有内容，不是本站结论。不同截图测试时段不同，不宜横向比较。
+  </figcaption>
+</figure>

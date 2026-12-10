@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { allBrands, brandUrl, label, fmt, unitText, trafficText, yearPerMonth, monthPerGB, yearPerGB, oncePerGB, lineFamily, hasDetailPage } from '../lib/brands';
+import { DATA_SNAPSHOT } from '../data/site';
+const rows = allBrands.flatMap((b) => b.plans.map((p) => ({ b, p })));
+const regions = ['香港', '台湾', '日本', '新加坡', '美国', '韩国', '马来西亚'];
+const lines = ['IEPL', 'IPLC', 'BGP 优化', '中转'];
+const unitKind = (u: string | null) => (u === 'once' ? 'once' : u === 'month' || u === '30days' ? 'periodic' : 'other');
+---
+<Base title="机场套餐价格对比：34 家品牌全部套餐与每 GB 成本｜机场推荐年鉴" description={`34 家机场品牌全部套餐价格对比，含月付、季付、半年付、年付、年付折月价与每 GB 成本，可按预算、流量、地区、线路筛选，资料快照 ${DATA_SNAPSHOT}。`} path="/pricing/" crumbs={[{ name: '套餐价格', href: '/pricing/' }]}>
+  <h1>机场套餐价格对比</h1>
+  <p>本页列出资料库中 {allBrands.length} 家品牌的全部 {rows.length} 个套餐。价格为 {DATA_SNAPSHOT} 资料快照中的人民币标价，不含优惠码；实付以官网结算页为准。</p>
+  <Disclosure />
+  <h2>计算规则</h2>
+  <ul class="list-plain">
+    <li>年付折合月价 ＝ 年付总价 ÷ 12。</li>
+    <li>月付每 GB ＝ 月付价 ÷ 每期流量；年付每 GB ＝ 年付价 ÷（每期流量 × 12）。按 30 天刷新的套餐一年约 12.2 期，本站统一按 12 期计算，结果略偏保守。</li>
+    <li>不限时流量包每 GB ＝ 总价 ÷ 总流量。不限时包与周期套餐计费方式不同，不能直接比较单价，见《<a href="/articles/traffic-plan-comparison/">机场流量套餐如何比较？</a>》。</li>
+    <li>资料库未列出的价格显示“—”，不以 0 或推算值代替。</li>
+  </ul>
+
+  <h2>套餐筛选</h2>
+  <form class="filters" id="pf" onsubmit="return false">
+    <label>品牌 <select name="brand"><option value="">全部</option>{allBrands.map((b) => <option value={b.slug}>{label(b)}</option>)}</select></label>
+    <label>计费 <select name="kind"><option value="">全部</option><option value="periodic">周期 / 按月重置</option><option value="once">一次性流量包（不限时 / 有效期包）</option></select></label>
+    <label>月付不超过 ¥<input name="maxm" type="number" min="0" style="width:70px" /></label>
+    <label>年付不超过 ¥<input name="maxy" type="number" min="0" style="width:70px" /></label>
+    <label>流量至少 <input name="mint" type="number" min="0" style="width:70px" /> GB</label>
+    <label>地区 <select name="region"><option value="">全部</option>{regions.map((r) => <option>{r}</option>)}</select></label>
+    <label>线路 <select name="line"><option value="">全部</option>{lines.map((l) => <option>{l}</option>)}</select></label>
+    <span id="pcount" class="small"></span>
+  </form>
+  <p class="small">筛选只在本页面内过滤表格，不生成新的网址。资料状态：资料库对 34 家均标注“已核实（2026-12-09）”，为资料库编制方的结论；设备兼容性见各品牌页。</p>
+
+  <div class="tbl-wrap"><table id="ptable">
+    <thead><tr><th>品牌</th><th>类别</th><th>套餐</th><th class="n">流量</th><th class="n">月付</th><th class="n">季付</th><th class="n">半年付</th><th class="n">年付</th><th class="n">年付折月</th><th class="n">每 GB</th><th>线路（品牌宣称）</th></tr></thead>
+    <tbody>{rows.map(({ b, p }) => { const kind = unitKind(p.trafficUnit); const per = kind === 'once' ? oncePerGB(p) : (monthPerGB(p) ?? yearPerGB(p)); return (
+      <tr data-brand={b.slug} data-kind={kind} data-m={p.prices.month ?? ''} data-y={p.prices.year ?? ''} data-t={p.trafficGB ?? ''} data-r={b.regions.map((r) => r.name).join('|')} data-l={lineFamily(b).join('|')}>
+        <td>{hasDetailPage(b) ? <a href={brandUrl(b)}>{label(b)}</a> : <a href={brandUrl(b)}>{label(b)}</a>}</td>
+        <td>{p.group}</td><td>{p.name}{p.note && <span class="small">（{p.note}）</span>}</td>
+        <td class="n">{p.trafficGB != null ? `${p.trafficGB} ${trafficText(p)}` : '—'}</td>
+        <td class="n">{fmt(p.prices.month)}</td><td class="n">{fmt(p.prices.quarter)}</td><td class="n">{fmt(p.prices.half)}</td>
+        <td class="n">{kind === 'once' ? `${fmt(p.prices.once)}（一次性）` : fmt(p.prices.year)}</td>
+        <td class="n">{fmt(yearPerMonth(p))}</td><td class="n">{fmt(per, 3)}</td><td>{b.lineType ?? '—'}</td>
+      </tr>); })}
+    </tbody></table></div>
+  <p class="small">“每 GB”一列：周期套餐优先按月付计算，没有月付时按年付计算；不限时包按一次性总价计算。</p>
+  <p>更多解读：《<a href="/articles/value-cost-per-gb/">性价比机场推荐：价格、流量与服务成本分析</a>》《<a href="/articles/monthly-vs-yearly/">机场月付与年付有什么区别？</a>》</p>
+
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('pf'); var rows = document.querySelectorAll('#ptable tbody tr'); var c = document.getElementById('pcount');
+      function n(v) { return v === '' ? null : Number(v); }
+      function run() {
+        var v = { brand: f.brand.value, kind: f.kind.value, maxm: n(f.maxm.value), maxy: n(f.maxy.value), mint: n(f.mint.value), region: f.region.value, line: f.line.value };
+        var shown = 0;
+        rows.forEach(function (r) {
+          var d = r.dataset, ok = true;
+          if (v.brand && d.brand !== v.brand) ok = false;
+          if (v.kind && d.kind !== v.kind) ok = false;
+          if (v.maxm !== null && (d.m === '' || Number(d.m) > v.maxm)) ok = false;
+          if (v.maxy !== null && (d.y === '' || Number(d.y) > v.maxy)) ok = false;
+          if (v.mint !== null && (d.t === '' || Number(d.t) < v.mint)) ok = false;
+          if (v.region && d.r.split('|').indexOf(v.region) < 0) ok = false;
+          if (v.line && d.l.split('|').indexOf(v.line) < 0) ok = false;
+          r.style.display = ok ? '' : 'none'; if (ok) shown++;
+        });
+        c.textContent = '显示 ' + shown + ' / ' + rows.length + ' 个套餐';
+      }
+      f.addEventListener('input', run); f.addEventListener('change', run); run();
+    })();
+  </script>
+</Base>

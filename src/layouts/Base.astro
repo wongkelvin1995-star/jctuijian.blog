@@ -1,0 +1,105 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE_URL, SITE_NAME, NAV, DATA_SNAPSHOT } from '../data/site';
+import { AUTHOR, AUTHOR_ABS_URL } from '../data/author';
+import { FOOTER_TEXT } from '../data/disclosure';
+import { latestUpdate } from '../data/updates';
+
+interface Crumb { name: string; href: string }
+interface Props {
+  title: string;
+  description: string;
+  path: string;              // 以 / 开头并以 / 结尾
+  ogType?: 'website' | 'article' | 'profile';
+  schema?: object[];
+  noindex?: boolean;
+  crumbs?: Crumb[];
+  sidebar?: boolean;
+  published?: string;
+  modified?: string;
+}
+const { title, description, path, ogType = 'website', schema = [], noindex = false, crumbs = [], sidebar = true, published, modified } = Astro.props;
+const canonical = SITE_URL + path;
+const current = Astro.url.pathname;
+const allCrumbs = path === '/' || crumbs.length === 0 ? [] : [{ name: '首页', href: '/' }, ...crumbs];
+const bcSchema = allCrumbs.length
+  ? [{
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb',
+      itemListElement: allCrumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })),
+    }]
+  : [];
+const ld = [...schema, ...bcSchema];
+const upd = latestUpdate();
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="author" content={AUTHOR.displayName} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+  {!noindex && <link rel="canonical" href={canonical} />}
+  <meta property="og:type" content={ogType} />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  {ogType === 'profile' && AUTHOR.avatar
+    ? <meta property="og:image" content={SITE_URL + AUTHOR.avatar} />
+    : <><meta property="og:image" content={SITE_URL + '/og-default.png'} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={SITE_NAME} /></>}
+  {ogType === 'article' && published && <meta property="article:published_time" content={published} />}
+  {ogType === 'article' && modified && <meta property="article:modified_time" content={modified} />}
+  {ogType === 'article' && <meta property="article:author" content={AUTHOR_ABS_URL} />}
+  {ogType === 'profile' && <meta property="profile:username" content={AUTHOR.id} />}
+  <meta name="twitter:card" content={ogType === 'profile' ? 'summary' : 'summary_large_image'} />
+  {ogType !== 'profile' && <meta name="twitter:image" content={SITE_URL + '/og-default.png'} />}
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <link rel="alternate" type="application/rss+xml" title={SITE_NAME + ' RSS'} href="/rss.xml" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+  {ld.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><div class="in">
+    <span>资料快照：{DATA_SNAPSHOT}｜编辑：<a href={AUTHOR.url} style="margin-left:0">{AUTHOR.displayName}</a></span>
+    <span><a href="/about/">关于本站</a><a href="/affiliate-disclosure/">推广披露</a><a href="/editorial-policy/">编辑规范</a><a href="/contact/">联系我们</a></span>
+  </div></div>
+  <header class="masthead">
+    <a class="logo" href="/">{SITE_NAME}<span class="logo-sub">机场品牌资料 · 套餐价格 · 节点与线路 · 历史年鉴</span></a>
+    <form class="search" action="/search/" method="get" role="search">
+      <label for="q" class="small" style="position:absolute;left:-9999px">站内搜索</label>
+      <input id="q" name="q" type="search" placeholder="搜索品牌、文章、问题" />
+      <button type="submit">搜索</button>
+    </form>
+  </header>
+  <nav class="mainnav" aria-label="主导航"><ul>
+    {NAV.map((n) => <li><a href={n.href} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+  </ul></nav>
+  {upd && <p class="notice"><strong>站点公告</strong>　{upd.date}：{upd.title}　<a href="/updates/">更新记录</a></p>}
+  {allCrumbs.length > 0 && (
+    <nav class="crumbs" aria-label="当前位置"><ol>
+      {allCrumbs.map((c, i) => i === allCrumbs.length - 1 ? <li aria-current="page">{c.name}</li> : <li><a href={c.href}>{c.name}</a></li>)}
+    </ol></nav>
+  )}
+  <div class="cols">
+    <main class="main" id="main"><slot /></main>
+    {sidebar && <aside class="side" aria-label="侧边栏"><Sidebar /></aside>}
+  </div>
+  <footer class="foot">
+    <div class="cols3">
+      <div><h2>本站</h2><ul><li><a href="/about/">关于本站</a></li><li><a href={AUTHOR.url}>作者 {AUTHOR.displayName}</a></li><li><a href="/contact/">联系我们</a></li><li><a href="/privacy/">隐私说明</a></li></ul></div>
+      <div><h2>编辑与透明度</h2><ul><li><a href="/editorial-policy/">编辑规范</a></li><li><a href="/methodology/">研究方法</a></li><li><a href="/sources/">资料来源</a></li><li><a href="/affiliate-disclosure/">推广与利益披露</a></li><li><a href="/corrections/">更正记录</a></li></ul></div>
+      <div><h2>资料库</h2><ul><li><a href="/brands/">品牌大全</a></li><li><a href="/pricing/">套餐价格</a></li><li><a href="/speedtest/">测速资料</a></li><li><a href="/nodes/">节点研究</a></li><li><a href="/network/">网络线路</a></li></ul></div>
+      <div><h2>年鉴</h2><ul><li><a href="/almanac/">年鉴档案</a></li><li><a href="/almanac/2026/">2026 年基准档案</a></li><li><a href="/updates/">更新记录</a></li><li><a href="/archive/">文章归档</a></li></ul></div>
+    </div>
+    <p class="foot__legal" style="margin:12px 0 0">© 2026 {SITE_NAME}（jctuijian.blog）｜{FOOTER_TEXT.lead}<a href={FOOTER_TEXT.linkHref}>{FOOTER_TEXT.linkText}</a>{FOOTER_TEXT.tail}</p>
+  </footer>
+</div>
+</body>
+</html>

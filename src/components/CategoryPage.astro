@@ -1,0 +1,14 @@
+---
+// 通用栏目页：标题、导读与文章列表。导读必须是该栏目独有的说明。
+import Base from '../layouts/Base.astro';
+import ArticleList from './ArticleList.astro';
+import type { Article } from '../lib/content';
+interface Props { title: string; seoTitle: string; description: string; path: string; items: Article[]; crumbs?: { name: string; href: string }[] }
+const { title, seoTitle, description, path, items, crumbs } = Astro.props;
+---
+<Base title={seoTitle} description={description} path={path} crumbs={crumbs ?? [{ name: title, href: path }]}>
+  <h1>{title}</h1>
+  <slot />
+  <h2>本栏目文章</h2>
+  <ArticleList items={items} />
+</Base>

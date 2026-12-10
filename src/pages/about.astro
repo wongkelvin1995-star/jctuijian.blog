@@ -1,0 +1,167 @@
+---
+// 关于本站。所有数字在构建时从项目数据计算，不手写；作者资料读取 src/data/author.ts；
+// 推广与利益关系读取 src/data/disclosure.ts。页面只写本站实际存在的栏目与功能，规划中的功能明确写为“规划中”。
+import Base from '../layouts/Base.astro';
+import { allBrands, top12, others } from '../lib/brands';
+import { getArticles } from '../lib/content';
+import { verifyStatus, verifiedDate } from '../lib/cards';
+import { baselineRecords } from '../lib/almanac';
+import { SITE_URL, SITE_NAME, SITE_HOST, DATA_SNAPSHOT } from '../data/site';
+import { AUTHOR, AUTHOR_PERSON_ID, authorPerson } from '../data/author';
+import { BRAND_RELATIONS, DISCLOSURE_URL, DISCLOSURE_LINK_TEXT, relationAnchor } from '../data/disclosure';
+
+const PAGE_MODIFIED = '2026-12-10';
+const arts = await getArticles();
+const planCount = allBrands.reduce((n, b) => n + b.plans.length, 0);
+const testCount = allBrands.reduce((n, b) => n + b.tests.length, 0);
+const testBrands = allBrands.filter((b) => b.tests.length).length;
+const imageCount = allBrands.reduce((n, b) => n + b.tests.filter((t) => t.image).length, 0);
+const statusCount = (s: string) => allBrands.filter((b) => verifyStatus(b).status === s).length;
+const verifiedTop = top12.filter((b) => verifyStatus(b).status === '已核实').length;
+const latestVerified = allBrands.map(verifiedDate).filter(Boolean).sort().reverse()[0] ?? '无记录';
+const relations = Object.entries(BRAND_RELATIONS);
+
+const stats: [string, string | number, string][] = [
+  ['收录机场品牌', allBrands.length, '家'],
+  ['独立品牌页', top12.length, '个'],
+  ['原创文章', arts.length, '篇'],
+  ['套餐记录', planCount, '条'],
+  ['测速 / 检测记录', testCount, `条（${testBrands} 家）`],
+  ['年鉴基准记录', baselineRecords.length, '条'],
+];
+
+const toc: [string, string][] = [
+  ['about', '关于机场推荐年鉴'], ['why', '为什么建立机场推荐年鉴'], ['services', '我们的内容服务'], ['scale', '当前品牌资料库规模'],
+  ['criteria', '机场品牌收录标准'], ['basis', '机场推荐与评价依据'], ['verify', '品牌资料核实与更新机制'], ['author', '作者与编辑理念'],
+  ['disclosure', '推广与利益披露'], ['quality', '我们的内容质量承诺'], ['future', '网站未来发展方向'], ['contact', '联系我们与资料纠错'],
+];
+
+const title = '关于机场推荐年鉴｜网站介绍、编辑理念与机场资料收录标准';
+const description = '了解机场推荐年鉴（jctuijian.blog）的网站定位、编辑理念、机场品牌收录标准、套餐对比方法、资料核实流程及更新机制，为读者提供清晰、透明且具有长期参考价值的机场选购信息。';
+const url = SITE_URL + '/about/';
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': url, url, name: title, description, inLanguage: 'zh-CN',
+    dateModified: `${PAGE_MODIFIED}T00:00:00+08:00`, isPartOf: { '@id': SITE_URL + '/#website' }, breadcrumb: { '@id': url + '#breadcrumb' },
+    about: { '@id': SITE_URL + '/#website' }, author: { '@id': AUTHOR_PERSON_ID } },
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_URL + '/#website', url: SITE_URL + '/', name: SITE_NAME, inLanguage: 'zh-CN' },
+  authorPerson(),
+];
+---
+<Base title={title} description={description} path="/about/" schema={schema} modified={PAGE_MODIFIED} crumbs={[{ name: '关于本站', href: '/about/' }]}>
+  <article class="about">
+    <h1>关于机场推荐年鉴</h1>
+    <p class="about__lead">专注机场品牌资料整理、套餐对比、网络服务研究与长期年鉴记录。</p>
+    <p class="byline"><span>编辑：<a href={AUTHOR.url} rel="author">{AUTHOR.displayName}</a></span><span>最后更新：<time datetime={PAGE_MODIFIED}>{PAGE_MODIFIED}</time></span></p>
+
+    <nav class="about__toc" aria-label="本页目录">
+      <p class="about__toc-title">本页目录</p>
+      <ol>{toc.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ol>
+    </nav>
+
+    <section id="about"><h2>关于机场推荐年鉴</h2>
+      <p>机场推荐年鉴（{SITE_HOST}）是一个中文机场品牌资料与选购指南网站。本站把机场品牌公开的套餐价格、流量规则、节点地区、线路类型、客户端支持与售后政策，整理成可以逐项对照的资料页，并按日期保存为年鉴快照。首个资料快照建立于 {DATA_SNAPSHOT}，之后的价格、节点与政策变化，都会以新增记录的方式保存，而不是覆盖旧资料。</p>
+      <p>本站主要做三件事：介绍和对比机场品牌、解释选购时需要看懂的网络知识，以及长期记录品牌资料的变化。首页与<a href="/ranking/">机场排行榜</a>列出编辑重点介绍的 {top12.length} 家品牌，<a href="/brands/">品牌大全</a>收录全部 {allBrands.length} 家。</p>
+    </section>
+
+    <section id="why"><h2>为什么建立机场推荐年鉴</h2>
+      <p>机场服务的价格、套餐和线路变化很快，而很多推荐页面不写资料时间，也不说明来源，读者很难判断哪些信息还能用。“年鉴”的意思，是把每一次整理都当作一份有日期的档案。时间久了，这些档案可以回答“价格涨过吗”“节点增加还是减少了”这类问题，这是一次性的推荐文章做不到的。</p>
+    </section>
+
+    <section id="services"><h2>我们的内容服务</h2>
+      <p>以下栏目都已上线，可以直接访问：</p>
+      <ul>
+        <li><strong>机场推荐与排行</strong>：<a href="/">机场推荐首页</a>、<a href="/ranking/">机场排行榜</a>、<a href="/best/">机场推荐指南</a>。</li>
+        <li><strong>品牌资料库</strong>：<a href="/brands/">品牌大全</a>与 {top12.length} 个品牌详情页，列出全部套餐、节点、客户端与售后政策。</li>
+        <li><strong>套餐与价格对比</strong>：<a href="/pricing/">套餐价格库</a>、<a href="/compare/">品牌对比</a>、<a href="/value/">性价比</a>，按统一公式计算每 GB 成本。</li>
+        <li><strong>节点与线路知识</strong>：<a href="/nodes/">节点研究</a>、<a href="/network/">网络线路</a>、<a href="/native-ip/">原生 IP</a>与<a href="/wiki/">网络知识百科</a>。</li>
+        <li><strong>测速资料与客户端</strong>：<a href="/speedtest/">测速资料</a>与<a href="/clients/">客户端与设备兼容</a>。</li>
+        <li><strong>原创文章与年鉴</strong>：{arts.length} 篇原创文章（见<a href="/archive/">文章归档</a>），以及<a href="/almanac/">年鉴档案</a>与<a href="/updates/">更新记录</a>。</li>
+      </ul>
+    </section>
+
+    <section id="scale"><h2>当前品牌资料库规模</h2>
+      <p>以下数字在每次构建网站时从资料自动统计，资料变化后会同步更新。</p>
+      <dl class="about__stats">
+        {stats.map(([k, v, u]) => <div><dt>{k}</dt><dd><strong>{v}</strong> {u}</dd></div>)}
+      </dl>
+      <p>资料状态（规则见<a href="/methodology/#verify-status">资料状态规则</a>）：全部 {allBrands.length} 家中，已核实 {statusCount('已核实')} 家，部分资料已核实 {statusCount('部分资料已核实')} 家，待进一步核实 {statusCount('待进一步核实')} 家；重点介绍的 {top12.length} 家中已核实 {verifiedTop} 家。最近一次资料核对日期为 {latestVerified}。测速与检测记录中，带截图的有 {imageCount} 条；这些记录都来自资料库或品牌方，本站目前还没有自己的测试。</p>
+    </section>
+
+    <section id="criteria"><h2>机场品牌收录标准</h2>
+      <p>品牌进入资料库，需要有可以逐项核对的公开资料。本站参考以下条件：</p>
+      <ol>
+        <li><strong>价格</strong>：明确的套餐价格、付费周期与流量额度。</li>
+        <li><strong>节点与线路</strong>：节点地区、数量与线路类型。</li>
+        <li><strong>客户端</strong>：支持的系统与第三方客户端导入政策。</li>
+        <li><strong>使用政策</strong>：流量重置方式、设备数与倍率。</li>
+        <li><strong>客服与售后</strong>：客服渠道与退款条件。</li>
+        <li><strong>资料完整性</strong>：缺少的项目逐项列出，不推测填补。</li>
+      </ol>
+      <p>收录不等于推荐。其余 {others.length} 家目前只在品牌大全中列出资料，独立页面要等编辑分析完成后才上线，本站不发布只替换品牌名称的模板页。</p>
+    </section>
+
+    <section id="basis"><h2>机场推荐与评价依据</h2>
+      <p>编辑在写推荐理由时，从八个方面观察品牌资料：</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>观察维度</th><th>看什么</th><th>目前的资料依据</th></tr></thead>
+        <tbody>
+          <tr><td>套餐价格</td><td>最低价、各周期价格、年付折月价、每 GB 成本</td><td>资料库价格，按公式计算</td></tr>
+          <tr><td>网络线路</td><td>IEPL、IPLC、BGP 等线路类型</td><td>品牌说明</td></tr>
+          <tr><td>节点覆盖</td><td>节点地区与各地区数量</td><td>品牌说明与资料库记录</td></tr>
+          <tr><td>稳定性</td><td>不同时段的连接记录</td><td>只有少量品牌方提供的截图，不作结论</td></tr>
+          <tr><td>客户端</td><td>支持系统、官方客户端、第三方导入</td><td>品牌说明，本站未逐一验证导入</td></tr>
+          <tr><td>售后服务</td><td>客服渠道、退款条件</td><td>品牌公布的政策</td></tr>
+          <tr><td>使用限制</td><td>倍率、设备数、流量重置规则</td><td>品牌公布的规则</td></tr>
+          <tr><td>资料透明度</td><td>资料是否完整、是否互相一致</td><td>由资料状态规则计算</td></tr>
+        </tbody>
+      </table></div>
+      <p>本站把三类内容分开：<strong>编辑展示顺序</strong>是首页与排行榜的排列，由编辑安排，不是性能排名；<strong>品牌资料分析</strong>是根据资料计算的价格、节点等对比；<strong>实际测试结果</strong>目前只有资料库所附的品牌方或资料提供方的记录，本站尚无自有测试。七个维度的评价模型见<a href="/methodology/">研究方法</a>，资料不足的维度不给分，因此目前所有品牌都没有总分。</p>
+    </section>
+
+    <section id="verify"><h2>品牌资料核实与更新机制</h2>
+      <p>品牌资料来自《机场资料库（34 家）》，每家品牌都记录了资料在资料库中的行号，方便复查；资料库内部的不一致，在<a href="/sources/">资料来源与资料审计</a>中公开，不擅自修正。</p>
+      <ul>
+        <li>线路、IP 类型等品牌提供的资料，标注为“品牌说明”。</li>
+        <li>测速截图注明提供方、日期和时段，并说明不是本站测试。</li>
+        <li>“最后核实”取自资料库的真实核对日期，不使用构建日期。</li>
+        <li>无法确认的资料保留相应状态，并列出缺少的内容。</li>
+      </ul>
+      <p>资料发生变化时，在<a href="/almanac/2026/">年鉴档案</a>中新增一条记录（旧值、新值、日期、来源），并在<a href="/updates/">更新记录</a>中说明。目前已建立 {baselineRecords.length} 条基准记录；价格、节点、线路、客户端政策的变化记录，要等下一次资料核对后才会出现，本站不补写历史。</p>
+    </section>
+
+    <section id="author"><h2>作者与编辑理念</h2>
+      <p>本站由 <a href={AUTHOR.url}>{AUTHOR.displayName}</a> 撰写和编辑。{AUTHOR.bioShort}</p>
+      <p>{AUTHOR.name} 的内容方向包括{AUTHOR.topics}。写作遵循几条原则：不编造数据、评价和经历；写明资料来源与时间，服务商自己的说法注明是对方的说法；涉及推广的内容如实说明；发现错误，核实后更正。</p>
+      <p>本站内容由 AI 协助起草与整理，由 {AUTHOR.name} 审阅定稿并负责；AI 不生成、估算或补齐任何测试数据、评分或品牌资料。详见<a href="/editorial-policy/">编辑规范</a>与<a href={AUTHOR.url}>作者介绍</a>。</p>
+    </section>
+
+    <section id="disclosure"><h2>推广与利益披露</h2>
+      <div class="about__disclosure">
+        <p>本站部分品牌链接包含推广参数。当读者通过相关链接注册或购买时，本站可能获得推广佣金；在适用的推广政策下，该佣金不会增加读者的购买费用。</p>
+        {relations.map(([s, r]) => <p>{r.short}<a href={relationAnchor(s)}>关系说明</a></p>)}
+        <p>首页品牌展示顺序由编辑安排，不代表实际网络性能排名。</p>
+        <p>具体商业关系及推广机制请参阅「<a href={DISCLOSURE_URL}>{DISCLOSURE_LINK_TEXT}</a>」。</p>
+      </div>
+    </section>
+
+    <section id="quality"><h2>我们的内容质量承诺</h2>
+      <p><strong>真实资料</strong>：不编造评分、用户评价、测试结果、节点数量或核查记录。<strong>明确来源</strong>：品牌页写明资料来源与核对日期。<strong>人工审核</strong>：AI 协助整理的内容由编辑审阅后发布。<strong>持续更新</strong>：只在内容实质变化时更新页面日期。<strong>错误修正</strong>：核实后更正，并在<a href="/corrections/">更正记录</a>中公开。<strong>透明推广</strong>：推广链接统一标记，利益关系集中在披露页说明。</p>
+    </section>
+
+    <section id="future"><h2>网站未来发展方向</h2>
+      <p>以下是规划中的方向，尚未完成：</p>
+      <ul>
+        <li><strong>价格历史档案</strong>（规划中）：每次资料核对后记录价格变化，形成可以查询的价格曲线。</li>
+        <li><strong>品牌资料库扩充</strong>（规划中）：为其余 {others.length} 家品牌完成编辑分析后，逐一上线独立品牌页。</li>
+        <li><strong>网络知识百科</strong>（持续补充）：在现有<a href="/wiki/">网络知识百科</a>基础上增加线路与协议条目。</li>
+        <li><strong>客户端指南</strong>（规划中）：按系统整理客户端的安装与订阅导入步骤。</li>
+        <li><strong>自有测试</strong>（规划中）：建立统一的测试环境与时段，测试结果与品牌提供的资料分开标注。</li>
+      </ul>
+    </section>
+
+    <section id="contact"><h2>联系我们与资料纠错</h2>
+      <p>发现资料有误、已经过期，或品牌方对资料有异议，请通过<a href="/contact/">联系我们</a>页面的邮箱联系，写明页面地址与可以核实的依据。处理流程与已发布的更正见<a href="/corrections/">更正记录</a>；本站如何处理读者信息，见<a href="/privacy/">隐私说明</a>。</p>
+      <p class="about__related">相关页面：<a href={AUTHOR.url}>作者介绍</a>｜<a href="/editorial-policy/">编辑规范</a>｜<a href="/methodology/">研究方法</a>｜<a href="/sources/">资料来源</a>｜<a href={DISCLOSURE_URL}>{DISCLOSURE_LINK_TEXT}</a>｜<a href="/corrections/">更正记录</a>｜<a href="/contact/">联系我们</a>｜<a href="/privacy/">隐私说明</a></p>
+    </section>
+  </article>
+</Base>

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { allBrands, brandUrl, label, nodeTotalText } from '../lib/brands';
+import { articlesBy } from '../lib/content';
+const main = ['香港', '台湾', '日本', '新加坡', '美国'];
+const extraRegions = (b: any) => b.regions.filter((r: any) => !main.includes(r.name));
+const regionCount: Record<string, number> = {};
+for (const b of allBrands) for (const r of b.regions) regionCount[r.name] = (regionCount[r.name] ?? 0) + 1;
+const sorted = Object.entries(regionCount).sort((a, b) => b[1] - a[1]);
+const arts = await articlesBy((a) => a.data.category === 'nodes');
+---
+<Base title="机场节点研究：34 家品牌的节点数量与地区分布｜机场推荐年鉴" description="整理 34 家机场品牌的节点总数、香港 / 台湾 / 日本 / 新加坡 / 美国各地区节点数及其他地区覆盖情况，注明每个数字的统计来源。" path="/nodes/" crumbs={[{ name: '节点研究', href: '/nodes/' }]}>
+  <h1>机场节点研究</h1>
+  <p>本页把 34 家品牌的节点数量与地区分布放在同一张表里。节点数来自品牌说明或某次测速图、客户端截图，会随运营变化；“未注明”表示资料库只列地区、没有给数量，本站不推算。</p>
+  <Disclosure />
+  <h2>各品牌节点分布</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th class="n">合计</th>{main.map((r) => <th class="n">{r}</th>)}<th>其他地区</th><th>数字来源 / 说明</th></tr></thead>
+    <tbody>{allBrands.map((b) => <tr>
+      <td><a href={brandUrl(b)}>{label(b)}</a></td>
+      <td class="n">{nodeTotalText(b) ?? '—'}</td>
+      {main.map((r) => { const x = b.regions.find((y) => y.name === r); return <td class="n">{x ? (x.nodes ?? '未注明') : '—'}</td>; })}
+      <td>{extraRegions(b).map((r: any) => `${r.name}${r.nodes != null ? ' ' + r.nodes : ''}`).join('、') || '—'}</td>
+      <td class="small">{b.nodeCountNote ?? '品牌说明'}</td></tr>)}</tbody>
+  </table></div>
+  <h2>地区覆盖统计</h2>
+  <p>34 家品牌中列出各地区的品牌数（不论节点多少）：</p>
+  <div class="tbl-wrap"><table><thead><tr><th>地区</th><th class="n">品牌数</th></tr></thead>
+    <tbody>{sorted.map(([n, c]) => <tr><td>{n}</td><td class="n">{c}</td></tr>)}</tbody></table></div>
+  <h2>编辑观察</h2>
+  <ul class="list-plain">
+    <li>同时覆盖香港、台湾、日本、新加坡、美国五个地区的品牌有 {allBrands.filter((b) => main.every((r) => b.regions.some((x) => x.name === r))).length} 家（共 {allBrands.length} 家）；其他地区覆盖明显较少，且大多没有给出节点数量。</li>
+    <li>“香港 20、台湾 10、日本 10、新加坡 10、美国 10”的分布在多家品牌中重复出现；也有多家品牌的台湾只有 5 个节点。</li>
+    <li>资料库中曾有节点数前后不一的记录：唯兔云（概述 65 个 / 测速明细 63 个）、U1S1（66 个 / 58 个），本站已统一采用测速记录的明细合计；星岛梦、光速云的合计按品牌概述显示为约数。处理记录见<a href="/sources/">资料审计</a>。</li>
+    <li>节点数量回答的是“有多少可选项”，不代表质量，见《<a href="/articles/node-count-quality/">机场节点数量越多越好吗？</a>》。</li>
+  </ul>
+  <h2>相关文章</h2>
+  <ArticleList items={arts} />
+</Base>

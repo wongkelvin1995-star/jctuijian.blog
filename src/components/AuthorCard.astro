@@ -1,0 +1,13 @@
+---
+// 文章底部作者卡片（Kelvin-Author-Profile.md 05）。按 Kelvin 2026-12-10 指示，卡片只介绍作者本人，不写灵动云站长身份。
+import Avatar from './Avatar.astro';
+import { AUTHOR } from '../data/author';
+---
+<aside class="author-card" aria-label="作者介绍">
+  <a href={AUTHOR.url} rel="author"><Avatar size={96} /></a>
+  <div>
+    <p class="author-card__name">作者：<a href={AUTHOR.url} rel="author">{AUTHOR.displayName}</a> · {AUTHOR.identity}</p>
+    <p class="author-card__bio">{AUTHOR.bioShort}</p>
+    <p class="author-card__links"><a href={AUTHOR.url}>查看 Kelvin 的全部文章</a> · <a href={`mailto:${AUTHOR.email}`}>联系作者</a> · <a href="/corrections/">发现错误？提交更正</a></p>
+  </div>
+</aside>

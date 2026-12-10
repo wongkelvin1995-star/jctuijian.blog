@@ -1,0 +1,56 @@
+---
+// 统一的机场品牌推荐卡片。全部内容在静态 HTML 中输出，不依赖 JavaScript。
+// variant：home（首页决策信息）、ranking（排行榜）、detail（品牌详情页的资料速览，不显示“查看品牌详情”）
+import { type Brand, brandUrl, label } from '../lib/brands';
+import { cardData } from '../lib/cards';
+import VerifyBadge from './VerifyBadge.astro';
+import { CARD_PROMO } from '../data/disclosure';
+interface Props { brand: Brand; index?: number; level?: 2 | 3; variant?: 'home' | 'ranking' | 'detail' }
+const { brand: b, index, level = 3, variant = 'home' } = Astro.props;
+const c = cardData(b);
+const H = level === 2 ? 'h2' : 'h3';
+const name = label(b);
+const headId = `card-${b.slug}-name`;
+---
+<article class="bcard" id={`card-${b.slug}`} aria-labelledby={headId}>
+  {variant === 'detail'
+    ? <H class="bcard__name" id={headId}>{name}资料卡</H>
+    : <H class="bcard__name" id={headId}>{index != null && <span class="bcard__no">{index}.</span>}<a href={brandUrl(b)}>{name}</a></H>}
+  {c.copy && (
+    <p class="bcard__sub">
+      <span>{c.copy.lineShort}<span class="bcard__note">（品牌说明）</span></span>
+      <span>{c.copy.planFeature}</span>
+      <span>{c.copy.service}</span>
+      <span><VerifyBadge brand={b} /></span>
+    </p>
+  )}
+  {c.copy && <p class="bcard__pos">{c.copy.positioning}</p>}
+  <dl class="bcard__facts">
+    <div><dt>最低月付</dt><dd>{c.entry}</dd></div>
+    {c.smallYear && <div><dt>年付小包</dt><dd>{c.smallYear}</dd></div>}
+    <div><dt>节点（品牌说明）</dt><dd>{c.nodes}</dd></div>
+    <div><dt>流量倍率</dt><dd>{c.multiplier}</dd></div>
+    <div class="bcard__wide"><dt>线路类型（品牌说明）</dt><dd>{c.line}</dd></div>
+  </dl>
+  {c.copy && (
+    <div class="bcard__body">
+      <p class="bcard__reason"><strong>编辑推荐理由：</strong>{c.copy.reason}</p>
+      <p><strong>主要特点（品牌说明）：</strong>{c.features.join('；')}。</p>
+      <p><strong>适合人群：</strong>{c.copy.fit}</p>
+      <div class="bcard__limits"><strong>使用限制与购买前确认：</strong>
+        <ul>{c.copy.checks.map((x) => <li>{x}</li>)}{b.editorial?.notFor && <li>不太适合：{b.editorial.notFor}</li>}</ul>
+      </div>
+    </div>
+  )}
+  <p class="bcard__meta">
+    <VerifyBadge brand={b} reasons />
+    ｜最后核实：{c.verifiedAt ? <time datetime={c.verifiedAt}>{c.verifiedAt}</time> : '无记录'}（资料库核对日期；线路与 IP 为品牌说明，本站未独立测试）
+    ｜来源：{c.source}
+  </p>
+  <p class="bcard__links">
+    {variant !== 'detail' && <><a href={brandUrl(b)}>查看品牌详情</a><span aria-hidden="true"> ｜ </span></>}
+    <a href={b.affiliateUrl} rel="sponsored nofollow noopener noreferrer" target="_blank">访问{name}（推广链接）</a>
+    <span aria-hidden="true"> ｜ </span><a href={`/affiliate-disclosure/#rel-${b.slug}`}>披露说明</a>
+  </p>
+  <p class="bcard__disc">{CARD_PROMO}</p>
+</article>

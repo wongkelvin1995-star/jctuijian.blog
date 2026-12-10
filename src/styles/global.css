@@ -1,0 +1,253 @@
+/* 机场推荐年鉴 · 传统中文门户样式（方角、细边框、紧凑排版） */
+:root {
+  --nav: #26384b; --link: #245b88; --bg: #ffffff; --outer: #e9e9e9; --panel: #f5f5f5;
+  --text: #222222; --muted: #666666; --border: #cccccc; --alert: #8b2525;
+  --font: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--outer); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.8; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1240px; margin: 0 auto; background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+
+/* 顶部辅助导航 */
+.topbar { background: var(--panel); border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.topbar .in { display: flex; justify-content: space-between; gap: 12px; padding: 3px 16px; flex-wrap: wrap; }
+.topbar a { color: var(--muted); margin-left: 12px; }
+
+/* 标志区 */
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; flex-wrap: wrap; }
+.logo { font-size: 32px; font-weight: 700; color: var(--nav); line-height: 1.2; letter-spacing: 1px; }
+.logo:hover { text-decoration: none; }
+.logo-sub { display: block; font-size: 13px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.search { display: flex; }
+.search input { width: 240px; padding: 5px 8px; border: 1px solid var(--border); border-right: 0; border-radius: 2px 0 0 2px; font: inherit; font-size: 14px; }
+.search button { padding: 5px 14px; border: 1px solid var(--nav); background: var(--nav); color: #fff; font: inherit; font-size: 14px; border-radius: 0 2px 2px 0; cursor: pointer; }
+
+/* 一级导航 */
+.mainnav { background: var(--nav); }
+.mainnav ul { list-style: none; margin: 0; padding: 0 8px; display: flex; flex-wrap: wrap; }
+.mainnav a { display: block; color: #fff; padding: 8px 13px; font-size: 15px; }
+.mainnav a:hover, .mainnav a[aria-current="page"] { background: #1a2836; text-decoration: none; }
+
+.notice { margin: 10px 16px 0; padding: 6px 10px; border: 1px solid var(--border); background: #fffdf3; font-size: 13.5px; }
+.notice strong { color: var(--alert); }
+.crumbs { padding: 8px 16px 0; font-size: 13px; color: var(--muted); }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
+.crumbs li + li::before { content: "›"; margin: 0 6px; color: #999; }
+
+/* 双栏 */
+.cols { display: flex; gap: 20px; padding: 10px 16px 24px; align-items: flex-start; }
+.main { flex: 1 1 auto; min-width: 0; }
+.side { flex: 0 0 290px; font-size: 13.5px; line-height: 1.7; }
+
+h1, h2, h3 { line-height: 1.4; color: #1b2a38; }
+.home-h1 { font-size: 44px; margin: 8px 0 2px; letter-spacing: 2px; }
+.home-sub { font-size: 24px; color: var(--nav); margin: 0 0 12px; font-weight: 600; line-height: 1.5; }
+h1 { font-size: 30px; margin: 8px 0 8px; }
+h2 { font-size: 26px; margin: 28px 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--nav); }
+h3 { font-size: 19px; margin: 20px 0 6px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; color: var(--muted); }
+.alert { color: var(--alert); }
+
+.box { border: 1px solid var(--border); background: var(--panel); padding: 10px 14px; margin: 12px 0; border-radius: 2px; }
+.box-alert { border-color: #c9a3a3; background: #fbf3f3; }
+.box-alert strong { color: var(--alert); }
+.disclosure { border: 1px solid #d9dee5; border-left: 3px solid #5b6b7f; background: #f7f8fa; color: #333; padding: 8px 12px; margin: 10px 0 14px; font-size: 14px; line-height: 1.75; }
+.disclosure__rel { margin-top: 4px !important; padding-top: 4px; border-top: 1px dashed #d9dee5; }
+
+/* 表格 */
+.tbl-wrap { overflow-x: auto; margin: 10px 0 14px; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.6; background: #fff; }
+th, td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #e8edf2; color: #1b2a38; font-weight: 600; white-space: nowrap; }
+tbody tr:nth-child(even) { background: #fafafa; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.nw { white-space: nowrap; }
+.cell-line { display: block; }
+/* 首页“机场品牌核心定位对比”：固定列宽，短字段不断行，长说明统一换行 */
+.tbl-pos { table-layout: fixed; min-width: 760px; }
+.tbl-pos .c-brand { width: 13%; } .tbl-pos .c-date { width: 11%; } .tbl-pos .c-proto { width: 18%; }
+.tbl-pos .c-dev { width: 18%; } .tbl-pos .c-refund { width: 19%; } .tbl-pos .c-not { width: 21%; }
+.tbl-pos td { overflow-wrap: anywhere; }
+.tbl-pos td.kw { word-break: keep-all; overflow-wrap: normal; }
+/* 首页“机场推荐排行榜与核心对比”：资料评分列放在品牌后并醒目显示，桌面端整表不需横向滚动 */
+.tbl-rank { table-layout: fixed; min-width: 720px; }
+.tbl-rank .c-no { width: 6%; } .tbl-rank .c-brand { width: 12%; } .tbl-rank .c-score { width: 11%; }
+.tbl-rank .c-pos { width: 23%; } .tbl-rank .c-m, .tbl-rank .c-y { width: 8%; } .tbl-rank .c-t { width: 10%; }
+.tbl-rank .c-node { width: 11%; } .tbl-rank .c-line { width: 11%; }
+.tbl-rank td { overflow-wrap: anywhere; }
+.tbl-rank td.n { overflow-wrap: normal; }
+.tbl-rank th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
+th.score-col { background: #dbe8f5; }
+td.score-col { background: #f2f7fc; white-space: nowrap; }
+.score-col__sub { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.score-badge { display: inline-block; font-size: 16px; font-weight: 700; color: #1b4f80; text-decoration: none; }
+.score-badge:hover { text-decoration: underline; }
+.score-bar { display: block; height: 5px; margin-top: 4px; background: #dfe6ee; border-radius: 3px; overflow: hidden; }
+.score-bar > span { display: block; height: 100%; background: #3b7dc0; }
+caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding: 0 0 4px; }
+
+.tag { display: inline-block; font-size: 12px; line-height: 1.5; padding: 0 5px; border: 1px solid var(--alert); color: var(--alert); border-radius: 2px; white-space: nowrap; }
+.tag-blue { border-color: var(--link); color: var(--link); }
+.tag-grey { border-color: #999; color: #666; }
+
+.list-plain { padding-left: 20px; margin: 0 0 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+.brandcard { border: 1px solid var(--border); padding: 8px 12px; background: #fff; }
+.brandcard h3 { margin: 0 0 4px; font-size: 18px; }
+.brandcard p { margin: 0 0 4px; font-size: 14.5px; }
+
+/* 文章 */
+.article { max-width: 840px; }
+.article p, .article li { font-size: 16.5px; line-height: 1.85; }
+.byline { font-size: 13px; color: var(--muted); margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.toc { border: 1px solid var(--border); background: var(--panel); padding: 8px 14px; font-size: 14px; margin: 10px 0 16px; }
+.toc ol { margin: 4px 0 0; padding-left: 20px; }
+.author-card { display: flex; gap: 12px; border: 1px solid var(--border); background: var(--panel); padding: 12px; margin: 24px 0 10px; }
+.avatar { flex: 0 0 auto; width: 72px; height: 72px; background: var(--nav); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; border-radius: 2px; }
+.author-card p { margin: 0 0 4px; font-size: 14px; }
+
+figure { margin: 14px 0; border: 1px solid var(--border); padding: 8px; background: #fff; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+
+/* 侧栏 */
+.widget { border: 1px solid var(--border); margin-bottom: 14px; background: #fff; }
+.widget h2 { font-size: 15px; margin: 0; padding: 5px 10px; background: var(--nav); color: #fff; border: 0; }
+.widget .wb { padding: 8px 10px; }
+.widget ul { list-style: none; margin: 0; padding: 0; }
+.widget li { padding: 3px 0; border-bottom: 1px dotted #ddd; }
+.widget li:last-child { border-bottom: 0; }
+
+.faq dt { font-weight: 600; margin-top: 12px; }
+.faq dd { margin: 4px 0 0 0; }
+
+/* 筛选 */
+.filters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; border: 1px solid var(--border); background: var(--panel); padding: 8px 10px; margin: 8px 0; }
+.filters select, .filters input { font: inherit; font-size: 14px; padding: 2px 4px; border: 1px solid var(--border); border-radius: 2px; }
+
+.btn { display: inline-block; padding: 4px 12px; border: 1px solid var(--link); color: var(--link); border-radius: 2px; font-size: 14px; }
+.btn:hover { background: var(--link); color: #fff; text-decoration: none; }
+
+.foot { background: var(--nav); color: #cfd8e2; font-size: 13px; padding: 16px; line-height: 1.8; }
+.foot a { color: #fff; }
+.foot .cols3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.foot h2 { color: #fff; font-size: 14px; border: 0; margin: 0 0 4px; padding: 0; }
+.foot ul { list-style: none; margin: 0; padding: 0; }
+
+@media (max-width: 767px) {
+  body { font-size: 15.5px; }
+  .cols { flex-direction: column; align-items: stretch; padding: 8px 10px 20px; }
+  .main { width: 100%; }
+  .side { flex-basis: auto; width: 100%; }
+  .home-h1 { font-size: 34px; }
+  .home-sub { font-size: 19px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 21px; }
+  h3 { font-size: 17.5px; }
+  .logo { font-size: 26px; }
+  .search, .search input { width: 100%; }
+  .search input { flex: 1; }
+  .mainnav a { padding: 6px 9px; font-size: 14px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .foot .cols3 { grid-template-columns: 1fr 1fr; }
+  .article p, .article li { font-size: 16px; line-height: 1.8; }
+}
+
+/* 作者（Kelvin-Author-Profile.md 05） */
+.avatar-img { display: block; border-radius: 2px; }
+.author-head { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 12px; }
+.author-head h1 { margin-top: 0; }
+.author-card .avatar, .author-card .avatar-img { width: 96px; height: 96px; }
+.author-card__name { font-weight: 600; }
+.author-card__disclosure, .author-sidebar__disclosure { color: var(--alert); }
+.author-sidebar .avatar, .author-sidebar .avatar-img { margin-bottom: 6px; }
+.author-sidebar p { margin: 0 0 4px; }
+@media (max-width: 767px) { .author-head { flex-direction: column; } }.disclosure p { margin: 0; } 
+
+/* 品牌推荐卡片（传统编辑型） */
+.bcards { display: flex; flex-direction: column; gap: 14px; margin: 8px 0 18px; }
+.bcard { background: #fff; border: 1px solid #dddddd; padding: 12px 16px; font-size: 15px; line-height: 1.7; }
+.bcard__name { margin: 0 0 2px; font-size: 18px; line-height: 1.4; }
+.bcard__no { color: var(--muted); font-weight: 400; margin-right: 4px; }
+.bcard__pos { margin: 0 0 8px; color: #444; }
+.bcard__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin: 0 0 8px; padding: 6px 10px; background: #f7f7f7; border: 1px solid #eeeeee; font-size: 14px; }
+.bcard__facts div { display: flex; gap: 8px; min-width: 0; }
+.bcard__facts .bcard__wide { grid-column: 1 / -1; }
+.bcard__facts dt { color: var(--muted); white-space: nowrap; flex: none; }
+.bcard__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.bcard__body p { margin: 0 0 6px; }
+.bcard__reason { padding-left: 8px; border-left: 3px solid var(--link); }
+.bcard__limits ul { margin: 2px 0 6px; padding-left: 20px; }
+.bcard__limits li { margin: 0; }
+.bcard__meta { margin: 6px 0 4px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.bcard__status { font-weight: 700; }
+.bcard__status--ok { color: #2f6b2f; }
+.bcard__status--part { color: #8a5a00; }
+.bcard__status--todo { color: var(--alert); }
+.bcard__links { margin: 0 0 2px; font-size: 14px; }
+.bcard__links a { text-decoration: underline; text-underline-offset: 2px; }
+.bcard__disc { margin: 0; font-size: 13px; color: var(--muted); }
+.bcard__disc strong { color: var(--alert); font-weight: 400; }
+@media (max-width: 767px) {
+  .bcard { padding: 10px 12px; }
+  .bcard__facts { grid-template-columns: 1fr; }
+  .bcard__facts div { flex-wrap: wrap; gap: 0 8px; }
+}
+/* 品牌名称下方的资料摘要（线路、套餐特点、服务特点、资料状态） */
+.bcard__sub { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0 0 4px; font-size: 13.5px; color: #444; }
+.bcard__sub > span + span::before { content: "｜"; color: #bbb; margin: 0 6px; }
+.bcard__note { color: var(--muted); }
+@media (max-width: 767px) {
+  .bcard__sub { display: block; }
+  .bcard__sub > span { display: block; }
+  .bcard__sub > span + span::before { content: none; }
+}
+/* 资料状态（VerifyBadge）：已核实为绿色文字 + 轻量勾选图标 */
+.bcard__status--ok { color: #2e7d32; }
+.bcard__status--ok::before { content: "\2713"; display: inline-block; width: 1.15em; height: 1.15em; line-height: 1.15em; margin-right: 3px; border-radius: 50%; background: #e7f3e8; color: #2e7d32; font-size: .85em; text-align: center; vertical-align: 1px; }
+.vstatus__why { font-weight: 400; color: #666; }
+/* 关于本站（Classic Editorial Authority Page） */
+.about { font-size: 15.5px; line-height: 1.8; }
+.about h2 { color: #2c3e50; scroll-margin-top: 12px; }
+.about section { margin-bottom: 6px; }
+.about__lead { font-size: 16px; color: #455468; margin: -4px 0 6px; }
+.about__toc { border: 1px solid #d9dee5; background: #f7f8fa; padding: 8px 14px; margin: 10px 0 16px; font-size: 14px; }
+.about__toc-title { font-weight: 700; color: #2c3e50; margin: 0 0 4px; }
+.about__toc ol { margin: 0; padding-left: 1.6em; columns: 2; column-gap: 24px; }
+.about__toc li { break-inside: avoid; }
+.about__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+.about__stats div { border: 1px solid #d9dee5; background: #fff; padding: 8px 10px; }
+.about__stats dt { font-size: 13px; color: #5b6b7f; }
+.about__stats dd { margin: 0; color: #2c3e50; }
+.about__stats strong { font-size: 20px; }
+.about__disclosure { border: 1px solid #d9dee5; border-left: 3px solid #5b6b7f; background: #f7f8fa; padding: 8px 12px; }
+.about__disclosure p { margin: 4px 0; }
+.about__related { font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .about__toc ol { columns: 1; }
+  .about__stats { grid-template-columns: 1fr 1fr; }
+}
+/* 研究方法：综合评价模型（横条表示权重，不是品牌得分） */
+.eval td { vertical-align: top; }
+.eval__name { font-weight: 700; color: #2c3e50; white-space: nowrap; }
+.eval__w { min-width: 96px; }
+.eval__num { display: block; font-weight: 700; }
+.eval__bar { display: block; height: 6px; background: #e8ecf1; margin-top: 4px; }
+.eval__bar span { display: block; height: 100%; background: #5b6b7f; }
+.eval tfoot td { border-top: 2px solid #d9dee5; font-weight: 700; }
+@media (max-width: 767px) { .eval__name { white-space: normal; } }@media (max-width: 767px) {
+  .eval thead { display: none; }
+  .eval, .eval tbody, .eval tfoot, .eval tr, .eval td { display: block; width: auto; }
+  .eval tr { border-bottom: 1px solid #d9dee5; padding: 6px 0; }
+  .eval td { border: 0; padding: 2px 4px; text-align: left; }
+  .eval td[data-label]::before { content: attr(data-label) "："; color: #5b6b7f; font-size: 13px; font-weight: 400; }
+  .eval td.eval__name::before { content: none; }
+  .eval td.eval__name { font-size: 15.5px; }
+  .eval__w { min-width: 0; }
+  .eval__num { display: inline; }
+}

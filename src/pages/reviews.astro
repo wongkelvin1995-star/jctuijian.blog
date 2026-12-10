@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { top12, brandUrl, label } from '../lib/brands';
+import { scoreBrand } from '../lib/score';
+---
+<Base title="机场品牌评价与测评状态：12 家机场的资料与局限｜机场推荐年鉴" description="机场推荐年鉴的品牌评价页：说明本站测评的标准与现状，列出 12 家重点品牌已有的资料类型与编辑记录的主要局限。总分暂无评分，另列按公开资料计算的资料评分。" path="/reviews/" crumbs={[{ name: '品牌评价', href: '/reviews/' }]}>
+  <h1>机场品牌评价</h1>
+  <p>完整的品牌测评需要作者在相同条件下测试，并公开测试日期、环境、工具、样本次数与原始截图。本站目前没有自有测试，因此本页<strong>不是测评结果</strong>，而是一份“评价状态表”：每个品牌已有哪些资料、缺少什么、编辑注意到了哪些局限。</p>
+  <Disclosure />
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th>已有资料</th><th>编辑记录的主要局限</th><th>评分</th></tr></thead>
+    <tbody>{top12.map((b) => <tr>
+      <td><a href={brandUrl(b)}>{label(b)}</a></td>
+      <td>品牌资料与套餐价格；{b.tests.length ? b.tests.map((t) => `${t.label}（${t.date}）`).join('；') : '无测速资料'}</td>
+      <td>{b.editorial?.limits.filter((l) => !l.startsWith('本站作者')).slice(0, 2).join(' ')}</td>
+      <td>总分暂无评分；<a href={`/methodology/#score-${b.slug}`}>资料评分 {scoreBrand(b).total} / {scoreBrand(b).max}</a></td></tr>)}</tbody>
+  </table></div>
+  <h2>本站测评开展后会公开什么</h2>
+  <ul class="list-plain">
+    <li>每次测试的日期、时段、地区、运营商、设备、客户端及版本、测试工具、节点与样本次数。</li>
+    <li>原始截图或日志文件。</li>
+    <li>灵动云与其他品牌在相同条件下的结果，无论好坏都发布。</li>
+    <li>七个维度的分项得分、评估日期与依据；资料过期时标注“资料已过期”。</li>
+  </ul>
+  <p>评价模型见<a href="/ranking/">机场排行榜</a>与<a href="/methodology/">研究方法</a>。</p>
+</Base>

@@ -1,0 +1,14 @@
+---
+// 全站唯一的推广说明框。文字全部来自 src/data/disclosure.ts。
+// own：页面列出了已登记利益关系的品牌（灵动云）时，追加一句关系说明（一句话，不重复长篇）。
+// slug：品牌详情页传入品牌 slug；该品牌有登记关系时显示“利益关系”一行，并链接到披露页对应条目。
+import { PROMO_NOTE, DISCLOSURE_URL, DISCLOSURE_LINK_TEXT, BRAND_RELATIONS, relationOf, relationAnchor } from '../data/disclosure';
+interface Props { own?: boolean; slug?: string; note?: string }
+const { own = true, slug, note } = Astro.props;
+const rel = slug ? relationOf(slug) : undefined;
+const listed = !slug && own ? Object.entries(BRAND_RELATIONS) : [];
+---
+<div class="disclosure" role="note">
+  <p>{PROMO_NOTE.lead}<a href={DISCLOSURE_URL}>{DISCLOSURE_LINK_TEXT}</a>{PROMO_NOTE.tail}{listed.map(([s, r]) => <> {r.short}<a href={relationAnchor(s)}>关系说明</a></>)}{note && <> {note}</>}</p>
+  {rel && <p class="disclosure__rel"><strong>利益关系：</strong>{rel.short}<a href={relationAnchor(slug!)}>查看详细说明</a></p>}
+</div>

@@ -1,0 +1,28 @@
+---
+import CategoryPage from '../components/CategoryPage.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { articlesBy } from '../lib/content';
+import { allBrands, brandUrl, label } from '../lib/brands';
+const items = await articlesBy((a) => a.data.category === 'clients');
+const kw = ['Windows', 'macOS', 'Android', 'iOS', 'Linux'];
+const text = (b: any) => [b.devices, ...(b.platforms ?? [])].filter(Boolean).join(' ');
+const count = (k: string) => allBrands.filter((b) => new RegExp(k, 'i').test(text(b))).length;
+const clash = allBrands.filter((b) => b.clashImport).length;
+---
+<CategoryPage title="机场客户端与设备兼容" seoTitle="机场客户端与设备兼容：Windows、macOS、iOS、Android 支持情况｜机场推荐年鉴" description="机场客户端与设备兼容资料：统计 34 家机场品牌在 Windows、macOS、Android、iOS、Linux 上的客户端支持说明与 Clash 订阅导入情况，并说明订阅链接的安全使用。" path="/clients/" items={items}>
+  <p>本栏目整理各品牌公布的客户端与设备支持资料。统计依据为资料库中品牌给出的设备与平台说明，属于品牌说明，没有经过本站在各设备上逐一验证。</p>
+  <Disclosure />
+  <h2>设备支持统计（{allBrands.length} 家）</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>系统</th><th class="n">资料中提到该系统的品牌数</th></tr></thead>
+    <tbody>{kw.map((k) => <tr><td>{k}</td><td class="n">{count(k)}</td></tr>)}<tr><td>支持 Clash 订阅导入</td><td class="n">{clash}</td></tr></tbody></table></div>
+  <p class="small">“未提到”不代表不支持，只代表资料库没有写明。</p>
+  <h2>各品牌设备说明</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>设备与平台（品牌说明）</th></tr></thead>
+    <tbody>{allBrands.map((b) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{text(b) || '资料库未列出'}</td></tr>)}</tbody></table></div>
+  <h2>订阅链接安全</h2>
+  <ul>
+    <li>订阅链接相当于账户凭据，不要截图公开、不要发到群聊。</li>
+    <li>怀疑泄露时，在品牌后台重置订阅链接。</li>
+    <li>只从品牌官网或官方渠道下载客户端。</li>
+  </ul>
+</CategoryPage>

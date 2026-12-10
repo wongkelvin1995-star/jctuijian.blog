@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { allBrands, label, brandUrl } from '../lib/brands';
+import { BRAND_RELATIONS, RELATION_PENDING, RELATION_CHANGES, relationOf, relationChangeOf } from '../data/disclosure';
+const registered = allBrands.filter((b) => relationOf(b.slug));
+const pending = allBrands.length - registered.length;
+const nameOf = (slug: string) => { const b = allBrands.find((x) => x.slug === slug); return b ? label(b) : slug; };
+---
+<Base title="推广与利益披露：推广佣金与品牌关系说明｜机场推荐年鉴" description="机场推荐年鉴推广与利益披露：推广链接与佣金如何运作、佣金为什么不增加购买费用，各品牌利益关系的登记状态与变更记录。" path="/affiliate-disclosure/" crumbs={[{ name: '推广与利益披露', href: '/affiliate-disclosure/' }]}>
+  <h1>推广与利益披露</h1>
+  <p>本站提供机场品牌资料、套餐分析及网络服务体验分享。本页集中说明两件事：<a href="#commission">推广链接与佣金</a>如何运作，以及本站与各品牌的<a href="#relations">利益关系登记</a>。各页面开头只放一句统一的推广说明，并链接到这里。</p>
+  <h2 id="relations">已登记的品牌利益关系</h2>
+  {registered.length === 0 && <p>目前没有已登记的品牌运营关系或其他利益关系。本站与各品牌之间的已知关系是推广链接：通过链接注册或购买时，本站可能获得推广佣金（见下文）。</p>}
+  {registered.map((b) => {
+    const r = BRAND_RELATIONS[b.slug];
+    return <>
+      <h3>{label(b)}</h3>
+      <p><strong>{r.detail}</strong>（登记日期：{r.registered}）</p>
+    </>;
+  })}
+  {RELATION_CHANGES.length > 0 && <>
+    <h3 id="relation-changes">关系登记变更记录</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>品牌</th><th>原登记</th><th>现状</th><th>原因</th></tr></thead><tbody>
+      {RELATION_CHANGES.map((c) => <tr><td>{c.date}</td><td>{nameOf(c.slug)}</td><td>{c.before}</td><td>{c.after}</td><td>{c.reason}</td></tr>)}
+    </tbody></table></div>
+  </>}
+  <p class="small">首页与排行榜的品牌展示顺序由编辑指定，不是测试或评分结果。</p>
+  <h2 id="commission">推广链接与佣金</h2>
+  <p>本站品牌链接带有推广参数（如 <code>?code=</code>）。你通过这些链接注册或购买时，本站可能获得佣金（推广返利）。所有推广链接都标记为 <code>rel="sponsored nofollow noopener noreferrer"</code>，并在新窗口打开。</p>
+  <h3>佣金不会增加你的购买费用</h3>
+  <ul>
+    <li>推广链接打开的是品牌自己的注册页，链接只多了一个用于记录来源的邀请参数；套餐价格由品牌设定，本站不加价，也不代收款项。</li>
+    <li>佣金由品牌从自身收入中支付给本站，不是向你额外收取的费用。</li>
+    <li>本站列出的价格与优惠码，均按品牌公布的资料记录（资料库核对日期 2026-12-09），推广链接与直接访问使用同一套价格与优惠码。</li>
+    <li>实际付款金额以品牌结算页显示为准。如发现通过本站链接购买的价格高于品牌官网同一套餐的公布价格，请<a href="/contact/">联系我们</a>，本站会核查并在<a href="/corrections/">更正记录</a>中公开结果。</li>
+  </ul>
+  <h2>各品牌的关系登记</h2>
+  <p>本站与 {pending} 家品牌的具体关系（推广返利、商业合作或无商业关系）<strong>【待确认】</strong>，由本站运营方逐一登记。登记之前，本站不声称与这些品牌“无利益关系”，也不把相关内容称为独立评测。</p>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>关系</th><th>状态</th></tr></thead><tbody>
+    {allBrands.map((b) => { const r = relationOf(b.slug); const c = relationChangeOf(b.slug); return <tr id={`rel-${b.slug}`}><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{r ? r.type : RELATION_PENDING}{!r && c && <>；<a href="#relation-changes">原登记的运营关系已于 {c.date} 撤销</a></>}</td><td>{r ? `已登记（${r.registered}）` : c ? `待确认（${c.date} 更正）` : '待确认'}</td></tr>; })}
+  </tbody></table></div>
+  <h2>推广关系不影响什么</h2>
+  <p>返利高低不影响资料的记录方式、价格计算与资料排序；评分模型中推广关系不计分。满分 100 的总分目前显示“暂无评分”；资料评分按公开规则自动计算，不做人工调整。</p>
+</Base>

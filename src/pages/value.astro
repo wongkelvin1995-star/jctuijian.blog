@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { allBrands, top12, brandUrl, label, fmt, periodicPlans, monthPerGB, yearPerGB } from '../lib/brands';
+import { DATA_SNAPSHOT } from '../data/site';
+// 每家品牌：入门档与最大档的月付每 GB
+const rows = allBrands.map((b) => {
+  const ps = periodicPlans(b).filter((p) => monthPerGB(p) != null);
+  if (!ps.length) return null;
+  const byT = ps.slice().sort((x, y) => (x.trafficGB ?? 0) - (y.trafficGB ?? 0));
+  const best = ps.slice().sort((x, y) => monthPerGB(x)! - monthPerGB(y)!)[0];
+  return { b, low: byT[0], high: byT[byT.length - 1], best };
+}).filter(Boolean) as any[];
+rows.sort((x, y) => monthPerGB(x.low)! - monthPerGB(y.low)!);
+const yearRows = allBrands.flatMap((b) => periodicPlans(b).filter((p) => yearPerGB(p) != null).map((p) => ({ b, p })))
+  .sort((x, y) => yearPerGB(x.p)! - yearPerGB(y.p)!).slice(0, 15);
+---
+<Base title="性价比机场推荐：按每 GB 成本比较 34 家机场｜机场推荐年鉴" description={`按月付与年付每 GB 成本比较 34 家机场品牌的入门档与大档位，说明性价比的计算方法与适用前提，资料快照 ${DATA_SNAPSHOT}。`} path="/value/" crumbs={[{ name: '性价比机场', href: '/value/' }]}>
+  <h1>性价比机场推荐</h1>
+  <p>“性价比”在本页只指一件可以核对的事：在同一份流量下付多少钱。下表按每家品牌入门档的月付每 GB 成本从低到高排列，同时列出大档位的单价。线路、退款、客服等差异不在单价里，请结合品牌页一起看。</p>
+  <Disclosure />
+  <h2>入门档与大档位的每 GB 成本</h2>
+  <div class="tbl-wrap"><table>
+    <caption>周期套餐月付标价，{DATA_SNAPSHOT} 快照，不含优惠码</caption>
+    <thead><tr><th>品牌</th><th>入门档</th><th class="n">入门每 GB</th><th>最大档</th><th class="n">最大档每 GB</th><th>线路（品牌宣称）</th></tr></thead>
+    <tbody>{rows.map(({ b, low, high }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{low.name}：{fmt(low.prices.month)} / {low.trafficGB} GB</td><td class="n">{fmt(monthPerGB(low), 3)}</td><td>{high.name}：{fmt(high.prices.month)} / {high.trafficGB} GB</td><td class="n">{fmt(monthPerGB(high), 3)}</td><td>{b.lineType}</td></tr>)}</tbody>
+  </table></div>
+  <h2>年付每 GB 最低的 15 个周期套餐</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th>套餐</th><th class="n">年付</th><th class="n">每期流量</th><th class="n">年付每 GB</th></tr></thead>
+    <tbody>{yearRows.map(({ b, p }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{p.name}（{p.group}）</td><td class="n">{fmt(p.prices.year)}</td><td class="n">{p.trafficGB} GB</td><td class="n">{fmt(yearPerGB(p), 3)}</td></tr>)}</tbody>
+  </table></div>
+  <h2>读这两张表时要注意</h2>
+  <ul class="list-plain">
+    <li><strong>只有用得完才算数。</strong>周期套餐每月清零，实际每 GB 成本＝付出的钱 ÷ 实际用量。月用量 80 GB 的读者买 1000 GB 档位，实际单价是标称值的 12.5 倍。</li>
+    <li><strong>线路层级不同。</strong>例如梯子云入门档是基础中转，高阶档才是 IEPL；同价位品牌多标注专线。</li>
+    <li><strong>资料内部不一致的品牌。</strong>Sogo云、速界、快狸等品牌的部分长周期价格与短周期价格不成比例，已在<a href="/sources/">资料审计</a>中列出，比较时以官网为准。</li>
+    <li><strong>前 12 家中入门档单价最低</strong>的是微风网络（¥25 / 200 GB，每 GB ¥0.125），但它写明不支持退款。</li>
+  </ul>
+  <p>方法说明见《<a href="/articles/value-cost-per-gb/">性价比机场推荐：价格、流量与服务成本分析</a>》，全部套餐见<a href="/pricing/">套餐价格</a>。前 12 家资料见 {top12.length} 个品牌页。</p>
+</Base>

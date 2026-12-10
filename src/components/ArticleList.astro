@@ -1,0 +1,17 @@
+---
+import type { Article } from '../lib/content';
+import { articleUrl, CATEGORIES } from '../lib/content';
+import { AUTHOR } from '../data/author';
+interface Props { items: Article[]; summary?: boolean }
+const { items, summary = true } = Astro.props;
+---
+{items.length === 0 ? <p class="muted">本栏目暂无已发布文章。</p> : (
+<ul class="list-plain" style="padding-left:0;list-style:none">
+  {items.map((a) => (
+    <li style="border-bottom:1px dotted #ccc;padding:8px 0">
+      <a href={articleUrl(a)} style="font-size:17px;font-weight:600">{a.data.title}</a>
+      <div class="small">{a.data.publishedAt}｜<a href={CATEGORIES[a.data.category].href}>{CATEGORIES[a.data.category].name}</a>｜作者：{AUTHOR.displayName}</div>
+      {summary && <p style="margin:4px 0 0;font-size:14.5px">{a.data.summary}</p>}
+    </li>
+  ))}
+</ul>)}

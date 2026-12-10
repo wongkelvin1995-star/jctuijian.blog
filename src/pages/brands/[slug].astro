@@ -1,0 +1,137 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import SpeedFigure from '../../components/SpeedFigure.astro';
+import AuthorCard from '../../components/AuthorCard.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { verifyStatus } from '../../lib/cards';
+import VerifyBadge from '../../components/VerifyBadge.astro';
+import { top12, label, fmt, entryMonthPlan, ipClaim, nodeTotalText, type Brand } from '../../lib/brands';
+import { getArticles, articleUrl } from '../../lib/content';
+import { SITE_URL, DATA_SNAPSHOT, SOURCE_FILE } from '../../data/site';
+import { AUTHOR, AUTHOR_PERSON_ID, authorPerson } from '../../data/author';
+import { CARD_PROMO } from '../../data/disclosure';
+
+export function getStaticPaths() {
+  return top12.map((b, i) => ({ params: { slug: b.slug }, props: { b, order: i + 1 } }));
+}
+const { b, order } = Astro.props as { b: Brand; order: number };
+const name = label(b);
+const entry = entryMonthPlan(b);
+const arts = (await getArticles()).filter((a) => a.data.brands.includes(b.slug));
+const path = `/brands/${b.slug}/`;
+const title = `${name}机场资料：套餐价格、节点线路与测速记录｜机场推荐年鉴`;
+const description = `${name}（${b.nameEn ?? name}）资料整理：${entry ? `月付 ¥${entry.prices.month} 起（${entry.trafficGB} GB）` : ''}，${b.nodeTotal ?? '未注明数量的'}节点，${b.lineType ?? '线路未注明'}。含全部套餐、年付折月价、客户端、退款政策与资料来源（${DATA_SNAPSHOT}）。`.slice(0, 160);
+const claims = ipClaim(b);
+const imgTests = b.tests.filter((t) => t.image);
+const otherTests = b.tests.filter((t) => !t.image);
+const brandFaq = [
+  { q: `${name}最便宜的套餐多少钱？`, a: entry ? `按 ${DATA_SNAPSHOT} 资料快照，周期套餐中最低为${entry.name}，月付 ¥${entry.prices.month}，每月 ${entry.trafficGB} GB。${b.plans.find((p) => p.group.includes('年付') && p.prices.year) ? `另有年付小包${b.plans.find((p) => p.group.includes('年付') && p.prices.year)!.name} ¥${b.plans.find((p) => p.group.includes('年付') && p.prices.year)!.prices.year}/年。` : ''}实付以官网结算页为准。` : '资料库未列出周期套餐月付价格。' },
+  { q: `${name}可以退款吗？`, a: `资料库中的说明为：${b.refund ?? '未列出'}。试用：${b.trial ?? '未列出'}。` },
+  { q: `${name}可以用 Clash 等第三方客户端吗？`, a: `资料库写明导入 Clash：${b.clashImport ?? '未列出'}。订阅链接：${b.subscriptionNote ?? '未列出'}。` },
+  { q: `${name}有优惠码吗？`, a: b.coupon.code ? `优惠码 ${b.coupon.code}，${b.coupon.discount ?? ''}${b.coupon.applies ? `，适用：${b.coupon.applies}` : ''}${b.coupon.excludes ? `，不适用：${b.coupon.excludes}` : ''}。优惠以结算页显示为准。` : '资料库未列出优惠码。' },
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': SITE_URL + path, url: SITE_URL + path, name: title, description, inLanguage: 'zh-CN',
+    dateModified: `${DATA_SNAPSHOT}T00:00:00+08:00`, author: { '@id': AUTHOR_PERSON_ID }, publisher: { '@id': SITE_URL + '/#organization' },
+    about: { '@type': 'Organization', name: b.name, ...(b.nameEn ? { alternateName: b.nameEn } : {}) } },
+  authorPerson(),
+];
+---
+<Base title={title} description={description} path={path} schema={schema} crumbs={[{ name: '品牌大全', href: '/brands/' }, { name, href: path }]}>
+  <h1>{name}机场资料</h1>
+  <p class="byline"><span>编辑：<a href={AUTHOR.url} rel="author">{AUTHOR.displayName}</a></span><span>资料快照：<time datetime={DATA_SNAPSHOT}>{DATA_SNAPSHOT}</time></span><span>首页编辑展示序号：{order}</span></p>
+  <Disclosure slug={b.slug} own={false} />
+  <BrandCard brand={b} level={2} variant="detail" />
+
+
+  <h2>品牌介绍</h2>
+  <p>{b.summary}</p>
+  <div class="tbl-wrap"><table><tbody>
+    <tr><th>中文名</th><td>{b.name}{b.displayName && b.displayName !== b.name && `（本站显示为 ${b.displayName}）`}</td></tr>
+    <tr><th>英文名</th><td>{b.nameEn ?? '资料库未列出'}</td></tr>
+    <tr><th>成立时间</th><td>{b.founded ?? '资料库未列出'}</td></tr>
+    <tr><th>核心定位（品牌说明）</th><td>{b.positioning}</td></tr>
+    <tr><th>资料状态</th><td><VerifyBadge brand={b} reasons prefix={false} />。{verifyStatus(b).notes.length > 0 && `补充说明（不影响资料状态）：${verifyStatus(b).notes.join('；')}。`}资料库原文：{b.verifiedNote}。判定规则见<a href="/methodology/#verify-status">资料状态规则</a>；“已核实”指核心资料齐全并与资料库核对一致，不是第三方安全认证或搜索引擎认证。</td></tr>
+  </tbody></table></div>
+
+  <h2>服务特点与编辑观察</h2>
+  <p><strong>编辑补充：</strong>{b.editorial?.why}</p>
+  <h3>品牌说明的优势</h3>
+  <ul class="list-plain">{b.strengths.map((s) => <li>{s}（品牌宣称）</li>)}</ul>
+  <h3>局限与需要注意的地方</h3>
+  <ul class="list-plain">{b.editorial?.limits.map((s) => <li>{s}</li>)}</ul>
+
+  <h2>全部有效套餐与价格</h2>
+  <PlanTable plans={b.plans} />
+  {b.discountRule && <p>长周期规则（资料库原文）：{b.discountRule}</p>}
+  <h3>流量规则</h3>
+  <ul class="list-plain">{b.trafficRules.map((r) => <li>{r}</li>)}</ul>
+
+  <h2>节点地区与网络线路</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr>{b.regions.map((r) => <th>{r.name}</th>)}<th>合计</th></tr></thead>
+    <tbody><tr>{b.regions.map((r) => <td class="n">{r.nodes ?? '未注明'}</td>)}<td class="n">{nodeTotalText(b) ?? '未注明'}</td></tr></tbody>
+  </table></div>
+  {b.nodeCountNote && <p class="small">节点数说明：{b.nodeCountNote}</p>}
+  <ul class="list-plain">
+    <li>线路类型（品牌宣称）：{b.lineType ?? '未注明'}</li>
+    <li>协议：{b.protocol ?? '未注明'}</li>
+    <li>倍率：{b.multiplier ?? '资料库未列出'}</li>
+    <li>IP 说明（品牌宣称）：{claims.length ? claims.join('、') : '周期套餐未写明 IP 类型'}</li>
+  </ul>
+
+  <h2>测速与检测记录</h2>
+  {b.tests.length === 0 ? <p>资料库对该品牌写明“待观察实测中”，目前没有任何测速、延迟或检测资料。本站不以推测代替数据。</p> : (
+    <>
+      <p>以下记录全部来自资料库，测试者与测试环境未经本站独立核验；本站尚无自有测试。单次结果不代表长期表现。</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>记录</th><th>日期 / 时间</th><th>来源</th><th>结果摘要</th></tr></thead>
+        <tbody>{b.tests.map((t) => <tr><td>{t.label}</td><td>{t.date}{t.time ? ` ${t.time}` : ''}</td><td>{t.source}</td><td>{t.summary}</td></tr>)}</tbody>
+      </table></div>
+      {imgTests.map((t) => <SpeedFigure brand={b} test={t} />)}
+      {otherTests.some((t) => t.kind === '测速' && t.summary.includes('9 Gbps')) && <p class="small">MiaoKo 测试线路带宽远高于一般家庭宽带，读数反映节点带宽上限；1 MB/s ＝ 8 Mbps。</p>}
+    </>
+  )}
+  <p>相关解读：《<a href="/articles/read-speedtest-latency/">机场测速怎么看？</a>》《<a href="/articles/time-of-day-network/">不同时段的机场网络表现为什么会发生变化？</a>》</p>
+
+  <h2>客户端与设备兼容性</h2>
+  <ul class="list-plain">
+    <li>支持系统：{b.platforms ?? '未列出'}</li>
+    <li>设备数：{b.devices ?? '未列出'}</li>
+    <li>导入 Clash：{b.clashImport ?? '未列出'}；订阅链接：{b.subscriptionNote ?? '未列出'}</li>
+    <li>流媒体（品牌说明）：{b.streaming ?? '未列出'}</li>
+    <li>AI 工具（品牌说明）：{b.ai ?? '未列出'}</li>
+  </ul>
+
+  <h2>适合与不适合的读者</h2>
+  <p><strong>品牌说明的适合人群：</strong>{b.audiences.join('、')}。</p>
+  <p><strong>编辑判断的不适合人群：</strong>{b.editorial?.notFor}</p>
+
+  <h2>优惠与售后政策</h2>
+  <div class="tbl-wrap"><table><tbody>
+    <tr><th>优惠码</th><td>{b.coupon.code ? `${b.coupon.code}（${b.coupon.discount ?? ''}）` : '未列出'}</td></tr>
+    <tr><th>适用 / 不适用</th><td>{b.coupon.applies ?? '资料库未写明'}{b.coupon.excludes && `；不适用：${b.coupon.excludes}`}</td></tr>
+    <tr><th>优惠有效期</th><td>资料库未写明</td></tr>
+    <tr><th>客服</th><td>{b.support ?? '未列出'}{b.supportHours && `（${b.supportHours}）`}</td></tr>
+    <tr><th>退款</th><td>{b.refund ?? '未列出'}</td></tr>
+    <tr><th>试用</th><td>{b.trial ?? '未列出'}</td></tr>
+    <tr><th>付款方式</th><td>{b.payment ?? '未列出'}</td></tr>
+  </tbody></table></div>
+  <p class="bcard__links"><a href={b.affiliateUrl} rel="sponsored nofollow noopener noreferrer" target="_blank">访问{name}官网（推广链接）</a> ｜ <a href={`/affiliate-disclosure/#rel-${b.slug}`}>披露说明</a></p>
+  <p class="small">{CARD_PROMO}</p>
+
+  <h2>资料来源与历史记录</h2>
+  <ul class="list-plain">
+    <li>来源：{SOURCE_FILE}，第 {b.sourceLines} 行（品牌说明与资料库所附测试记录）。</li>
+    <li>历史记录：{DATA_SNAPSHOT} 为本站初始基准，尚无变化记录。见 <a href="/almanac/2026/">2026 年基准档案</a>。</li>
+    <li>发现错误或资料过期：<a href="/corrections/">提交更正</a>。</li>
+  </ul>
+
+  {arts.length > 0 && <><h2>相关原创文章</h2><ul class="list-plain">{arts.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}</ul></>}
+
+  <h2>{name}常见问题</h2>
+  <dl class="faq">{brandFaq.map((f) => <><dt>{f.q}</dt><dd>{f.a}</dd></>)}</dl>
+  <AuthorCard />
+</Base>

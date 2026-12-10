@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { faqGroups, allFaq } from '../data/faq';
+import { SITE_URL } from '../data/site';
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage', '@id': SITE_URL + '/faq/#faq',
+  mainEntity: allFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<Base title={`机场推荐常见问题：${allFaq.length} 个问题解答｜机场推荐年鉴`} description="机场推荐常见问题：机场基础知识、排行榜与推荐依据、套餐价格、节点与线路、测速资料、IP 与客户端、风险与售后、本站编辑与商业关系等问题的解答。" path="/faq/" schema={schema} crumbs={[{ name: '常见问题', href: '/faq/' }]}>
+  <h1>机场推荐常见问题</h1>
+  <p>本页收录 {allFaq.length} 个常见问题，分为 {faqGroups.length} 组。涉及品牌的回答只引用资料库 2026-12-09 快照中的内容；本站没有自有测试资料，回答中不使用“实测”结论。</p>
+  <nav class="toc" aria-label="问题分组"><strong>分组：</strong>{faqGroups.map((g) => <a href={`#${g.id}`} style="margin-right:12px">{g.name}（{g.items.length}）</a>)}</nav>
+  {faqGroups.map((g) => (
+    <section id={g.id}>
+      <h2>{g.name}</h2>
+      <div class="faq">
+        {g.items.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </section>
+  ))}
+  <p class="small">没有找到答案？可以通过 <a href="/contact/">联系我们</a> 提问；资料有误请见 <a href="/corrections/">更正记录</a>。</p>
+</Base>

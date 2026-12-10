@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { top12, brandUrl, label, fmt, entryMonthPlan, entryYearPlan, smallYearPlan, maxMonthlyTraffic } from '../lib/brands';
+const rows: [string, (b: any) => any][] = [
+  ['成立时间', (b) => b.founded ?? '—'],
+  ['入门月付', (b) => { const p = entryMonthPlan(b); return p ? `${fmt(p.prices.month)} / ${p.trafficGB} GB` : '—'; }],
+  ['入门年付', (b) => { const p = entryYearPlan(b); return p ? fmt(p.prices.year) : '—'; }],
+  ['年付小包', (b) => { const p = smallYearPlan(b); return p ? `${fmt(p.prices.year)} / ${p.trafficGB} GB` : '—'; }],
+  ['每月最高流量', (b) => `${maxMonthlyTraffic(b)} GB`],
+  ['长周期', (b) => b.discountRule ?? '资料库未写折扣比例'],
+  ['节点', (b) => `${b.nodeTotal ?? '—'} 个`],
+  ['地区', (b) => b.regions.map((r: any) => r.name).join('、')],
+  ['线路', (b) => b.lineType ?? '—'],
+  ['协议', (b) => b.protocol ?? '—'],
+  ['倍率', (b) => b.multiplier ?? '未列出'],
+  ['设备数', (b) => b.devices ?? '—'],
+  ['付款', (b) => b.payment ?? '—'],
+  ['退款', (b) => b.refund ?? '—'],
+  ['测速 / 检测记录', (b) => b.tests.length ? `${b.tests.length} 条（非本站测试）` : '暂无'],
+];
+const groups = [top12.slice(0, 4), top12.slice(4, 8), top12.slice(8, 12)];
+---
+<Base title="机场品牌对比：12 家重点机场逐项对照｜机场推荐年鉴" description="把机场推荐年鉴 12 家重点品牌的价格、流量、节点、地区、线路、协议、设备、付款与退款政策放在同一张表中逐项对照，资料快照 2026-12-09。" path="/compare/" crumbs={[{ name: '品牌对比', href: '/compare/' }]}>
+  <h1>机场品牌对比</h1>
+  <p>本页把 12 家重点品牌按 4 家一组逐项对照，便于在手机上横向阅读。所有内容来自资料库的品牌说明（2026-12-09），线路与倍率为品牌宣称。对比不产生名次，名次说明见<a href="/ranking/">机场排行榜</a>。</p>
+  <Disclosure />
+  {groups.map((g, gi) => (
+    <>
+      <h2>第 {gi + 1} 组：{g.map((b) => label(b)).join('、')}</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>项目</th>{g.map((b) => <th><a href={brandUrl(b)}>{label(b)}</a></th>)}</tr></thead>
+        <tbody>{rows.map(([n, f]) => <tr><th>{n}</th>{g.map((b) => <td>{f(b)}</td>)}</tr>)}</tbody>
+      </table></div>
+    </>
+  ))}
+  <p>需要按单项排序时，请看<a href="/value/">每 GB 成本</a>、<a href="/cheap/">入门价格</a>、<a href="/nodes/">节点地区</a>和<a href="/network/">线路类型</a>页面。</p>
+</Base>

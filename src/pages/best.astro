@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { top12, brandUrl, label } from '../lib/brands';
+const ios = (b: any) => /Nextin/.test(b.platforms ?? '') ? '需通过 Nextin' : '官方支持';
+const sub = (b: any) => /不在用户中心/.test(b.subscriptionNote ?? '') ? '联系客服获取' : '购买后联系客服开通';
+---
+<Base title="好用的机场推荐：客户端、设备、付款与客服对照｜机场推荐年鉴" description="从官方客户端、iOS 使用方式、订阅链接获取、设备数、付款方式、客服与退款等使用细节，对照机场推荐年鉴 12 家重点品牌的资料。" path="/best/" crumbs={[{ name: '好用的机场', href: '/best/' }]}>
+  <h1>好用的机场推荐</h1>
+  <p>“好用”不是速度一个指标，而是日常使用中少遇到麻烦：装得上、连得上、付得了款、出问题找得到人。本页把这些使用细节整理成一张表，数据均为资料库中的品牌说明（2026-12-09），本站尚未逐项验证。</p>
+  <Disclosure />
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品牌</th><th>iOS</th><th>其他系统</th><th>第三方订阅</th><th>设备数</th><th>付款</th><th>客服</th><th>退款</th></tr></thead>
+    <tbody>{top12.map((b) => <tr>
+      <td><a href={brandUrl(b)}>{label(b)}</a></td>
+      <td>{ios(b)}</td><td>{/Linux|路由器|电视/.test(b.platforms ?? '') ? (b.platforms!.match(/Linux|路由器|电视盒子、软路由等其他设备请先咨询客服/g) ?? []).join('、') : '—'}</td>
+      <td>{sub(b)}</td><td>{b.devices}</td><td>{b.payment}</td><td>{b.support}{b.supportHours && `（${b.supportHours}）`}</td><td>{b.refund}</td></tr>)}</tbody>
+  </table></div>
+  <h2>编辑观察</h2>
+  <ul class="list-plain">
+    <li><strong>上手门槛：</strong>12 家都提供官方客户端，账号登录即可连接；FLYV 写明客户端内置分流规则。</li>
+    <li><strong>iOS：</strong>灵动云、微风网络、大佬云需要通过 Nextin，iOS 用户应先向客服确认获取方式。</li>
+    <li><strong>第三方客户端：</strong>订阅链接都需要联系客服；梯子云列出 Clash、Clash Verge、Shadowrocket、sing-box。</li>
+    <li><strong>客服时间：</strong>FLYV 只有工单且在工作时间内处理；微风网络、无忧连接、Firefly 夜间由 AI 客服值守。</li>
+    <li><strong>付款：</strong>大佬云仅支持支付宝；灵动云与 Firefly 为支付宝和 USDT。</li>
+  </ul>
+  <p>相关文章：《<a href="/articles/client-compatibility/">机场客户端兼容性与设备支持知识</a>》《<a href="/articles/how-to-choose-jichang/">机场推荐：如何选择适合自己的机场服务？</a>》</p>
+</Base>

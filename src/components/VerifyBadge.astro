@@ -1,0 +1,10 @@
+---
+// 全站唯一的资料状态显示。状态由 src/lib/cards.ts 的 verifyStatus 计算，不在页面中手写。
+import type { Brand } from '../lib/brands';
+import { verifyStatus } from '../lib/cards';
+interface Props { brand: Brand; reasons?: boolean; prefix?: boolean }
+const { brand, reasons = false, prefix = true } = Astro.props;
+const v = verifyStatus(brand);
+const cls = v.status === '已核实' ? 'ok' : v.status === '部分资料已核实' ? 'part' : 'todo';
+---
+<span class="vstatus">{prefix && '资料状态：'}<span class={`bcard__status bcard__status--${cls}`} data-status={v.status}>{v.status}</span>{reasons && v.reasons.length > 0 && <span class="vstatus__why">（待补：{v.reasons.join('；')}）</span>}</span>

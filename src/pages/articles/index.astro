@@ -1,0 +1,14 @@
+---
+import CategoryPage from '../../components/CategoryPage.astro';
+import { getArticles, CLUSTERS } from '../../lib/content';
+const arts = await getArticles();
+const counts = CLUSTERS.map((c, i) => ({ c, n: arts.filter((a) => a.data.cluster === i + 1).length }));
+---
+<CategoryPage title="原创研究文章" seoTitle="原创研究文章：机场选购、价格、线路与测速知识｜机场推荐年鉴"
+  description="机场推荐年鉴全部原创文章，覆盖机场选购方法、套餐价格计算、线路与节点知识、测速资料解读、原生 IP 与编辑方法，均由 Kelvin 署名并注明资料来源。"
+  path="/articles/" items={arts}>
+  <p>本站文章都围绕一个具体问题展开，用资料库中的数字举例，并在文末列出资料来源与局限。文章由 AI 协助起草，Kelvin 审阅定稿。首批共 {arts.length} 篇，按十大主题集群组织：</p>
+  <div class="tbl-wrap"><table><thead><tr><th>主题集群</th><th class="n">已发布</th></tr></thead>
+    <tbody>{counts.map(({ c, n }) => <tr><td>{c}</td><td class="n">{n}</td></tr>)}</tbody></table></div>
+  <p class="small">尚未发布文章的集群，由对应的专题页（如品牌页、年鉴档案、最新资讯）承接；后续文章在资料达到标准后陆续上线，计划见内容路线图。</p>
+</CategoryPage>

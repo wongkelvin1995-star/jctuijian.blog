@@ -1,0 +1,12 @@
+---
+import { AUTHOR } from '../data/author';
+interface Props { published: string; updated: string; category?: { name: string; href: string } }
+const { published, updated, category } = Astro.props;
+// 本站只记录日期，datetime 以当天 00:00（北京时间）表示
+---
+<p class="byline">
+  <span>作者：<a href={AUTHOR.url} rel="author">{AUTHOR.displayName}</a></span>
+  <span>发布时间：<time datetime={`${published}T00:00:00+08:00`}>{published}</time></span>
+  <span>最后更新：<time datetime={`${updated}T00:00:00+08:00`}>{updated}</time></span>
+  {category && <span>分类：<a href={category.href}>{category.name}</a></span>}
+</p>

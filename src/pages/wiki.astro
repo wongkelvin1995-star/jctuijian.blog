@@ -1,0 +1,25 @@
+---
+import CategoryPage from '../components/CategoryPage.astro';
+import { articlesBy } from '../lib/content';
+const items = await articlesBy((a) => ['wiki', 'network', 'nodes', 'ip', 'speedtest'].includes(a.data.category));
+const terms = [
+  ['机场', '提供代理节点订阅的网络加速服务的俗称，用户通过客户端导入订阅链接使用。', '/guides/'],
+  ['节点', '可供连接的代理服务器入口，通常按地区命名。节点数量多不等于质量好。', '/articles/node-count-quality/'],
+  ['订阅链接', '客户端用来获取节点列表的地址，属于个人凭据，不应公开分享。', '/clients/'],
+  ['倍率', '使用某节点时流量的计算倍数，例如 1 倍表示用 1 GB 计 1 GB。', '/pricing/'],
+  ['IEPL / IPLC', '国际以太网专线 / 国际私有专线，一般指不经过公网出境的专线；机场页面的说法多为品牌宣称。', '/articles/iepl-iplc-transit-basics/'],
+  ['BGP 中转', '通过国内中转服务器转发到海外出口的线路方式，表现受中转质量影响。', '/network/'],
+  ['原生 IP', 'IP 归属地与注册地一致、未被标记为数据中心或代理的地址，对部分流媒体与 AI 服务更友好。', '/native-ip/'],
+  ['延迟（Ping）', '数据往返所需时间，单位毫秒；单次测试只代表测试当时的环境。', '/articles/read-speedtest-latency/'],
+  ['丢包', '传输中丢失的数据包比例，影响连接的稳定程度。', '/stable/'],
+  ['流量重置', '套餐流量按月或按 30 天恢复的规则，影响年付套餐的实际可用量。', '/articles/traffic-plan-comparison/'],
+  ['不限时套餐', '一次性购买、流量用完为止的套餐，适合低频使用。', '/cheap/'],
+  ['Clash / Mihomo', '常见的规则代理客户端内核，多数机场支持一键导入。', '/articles/client-compatibility/'],
+];
+---
+<CategoryPage title="机场知识百科" seoTitle="机场知识百科：节点、线路、倍率、原生 IP 等术语解释｜机场推荐年鉴" description="机场知识百科：解释机场、节点、订阅链接、倍率、IEPL/IPLC、BGP 中转、原生 IP、延迟、丢包、流量重置等常见术语，并链接到对应的详细文章。" path="/wiki/" items={items}>
+  <p>知识百科用简短的定义解释机场资料中常见的术语，方便读懂套餐页、测速图与本站的资料表。每个术语都链接到更详细的文章或资料页。</p>
+  <h2>常用术语</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>术语</th><th>简要说明</th><th>延伸阅读</th></tr></thead>
+    <tbody>{terms.map(([t, d, h]) => <tr><td><strong>{t}</strong></td><td>{d}</td><td><a href={h}>查看</a></td></tr>)}</tbody></table></div>
+</CategoryPage>

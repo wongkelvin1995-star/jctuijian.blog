@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { AUTHOR } from '../data/author';
+import { getArticles, articleUrl, CATEGORIES } from '../lib/content';
+import { top12, brandUrl, label } from '../lib/brands';
+const arts = await getArticles();
+const months: Record<string, typeof arts> = {};
+for (const a of arts) (months[a.data.publishedAt.slice(0, 7)] ??= []).push(a);
+const sections = [
+  ['资料页', [['/ranking/', '机场排行榜'], ['/brands/', '品牌大全'], ['/pricing/', '套餐价格库'], ['/value/', '性价比机场'], ['/cheap/', '便宜机场'], ['/stable/', '稳定机场'], ['/best/', '好用机场'], ['/native-ip/', '原生 IP'], ['/speedtest/', '测速资料'], ['/nodes/', '节点资料'], ['/network/', '线路资料'], ['/compare/', '品牌对比'], ['/reviews/', '品牌测评状态']]],
+  ['栏目', [['/guides/', '选购指南'], ['/wiki/', '知识百科'], ['/clients/', '客户端'], ['/risk/', '风险观察'], ['/news/', '机场资讯'], ['/faq/', '常见问题'], ['/articles/', '全部文章']]],
+  ['年鉴与更新', [['/almanac/', '年鉴档案'], ['/almanac/2026/', '2026 年基准档案'], ['/updates/', '更新中心'], ['/corrections/', '更正记录']]],
+  ['关于本站', [['/about/', '关于本站'], [AUTHOR.url, '作者 ' + AUTHOR.displayName], ['/editorial-policy/', '编辑规范'], ['/methodology/', '研究方法'], ['/sources/', '资料来源'], ['/affiliate-disclosure/', '商业关系披露'], ['/contact/', '联系我们'], ['/privacy/', '隐私说明']]],
+] as const;
+---
+<Base title="网站归档：机场推荐年鉴全部文章与页面目录｜机场推荐年鉴" description="机场推荐年鉴网站归档：按月份列出全部原创文章，并汇总品牌页、价格与节点资料页、选购指南等栏目、年鉴档案以及关于本站与编辑规范的全部页面入口。" path="/archive/" crumbs={[{ name: '网站归档', href: '/archive/' }]}>
+  <h1>网站归档</h1>
+  <p class="small">本页只是全站页面目录。品牌与本站的商业关系见<a href="/affiliate-disclosure/">推广与利益披露</a>。</p>
+  <h2>文章（按月份）</h2>
+  {Object.keys(months).sort().reverse().map((m) => (
+    <section><h3>{m.replace('-', ' 年 ')} 月（{months[m].length} 篇）</h3>
+      <ul>{months[m].map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a> <span class="small">{a.data.publishedAt}｜{CATEGORIES[a.data.category].name}</span></li>)}</ul>
+    </section>
+  ))}
+  <h2>品牌页</h2>
+  <ul class="grid2" style="list-style:none;padding:0">{top12.map((b) => <li><a href={brandUrl(b)}>{label(b)}</a></li>)}</ul>
+  {sections.map(([name, links]) => (<><h2>{name}</h2><ul>{links.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></>))}
+</Base>

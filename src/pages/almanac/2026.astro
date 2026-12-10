@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import { baselineRecords } from '../../lib/almanac';
+import { allBrands, brandUrl, label, entryMonthPlan, fmt } from '../../lib/brands';
+import { DATA_SNAPSHOT, SOURCE_FILE } from '../../data/site';
+const types = ['品牌发展', '套餐价格', '节点数量', '网络线路', '服务政策', '优惠资讯', '品牌推荐', '网络测速'];
+const founded: Record<string, string[]> = {};
+for (const b of allBrands) { const y = (b.founded ?? '未列出').match(/\d{4}/)?.[0] ?? '未列出'; (founded[y] ??= []).push(label(b)); }
+const years = Object.keys(founded).sort();
+---
+<Base title="2026 年机场推荐年鉴基准档案：34 家品牌资料快照｜机场推荐年鉴" description={`2026 年机场推荐年鉴基准档案：34 家机场品牌在 ${DATA_SNAPSHOT} 的成立时间、入门价格、节点数量、线路、服务政策、优惠码与测速记录快照，作为以后比较的初始基准。`} path="/almanac/2026/" crumbs={[{ name: '年鉴档案', href: '/almanac/' }, { name: '2026 年基准档案', href: '/almanac/2026/' }]}>
+  <h1>2026 年机场推荐年鉴基准档案</h1>
+  <p>本档案保存 34 家品牌在 {DATA_SNAPSHOT} 的资料快照，来源为《{SOURCE_FILE.replace('.md', '')}》。它是本站年鉴的第一个时间点：以后资料变化时，新记录会写入对应年份，这里的旧值保持不变。</p>
+  <Disclosure />
+  <h2>品牌成立时间分布</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>成立年份（品牌说明）</th><th class="n">品牌数</th><th>品牌</th></tr></thead>
+    <tbody>{years.map((y) => <tr><td>{y}</td><td class="n">{founded[y].length}</td><td>{founded[y].join('、')}</td></tr>)}</tbody></table></div>
+  <h2>价格与节点基准</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th class="n">入门月付</th><th class="n">套餐数</th><th class="n">节点</th><th>线路</th></tr></thead>
+    <tbody>{allBrands.map((b) => { const p = entryMonthPlan(b); return <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td class="n">{p ? `${fmt(p.prices.month)} / ${p.trafficGB} GB` : '—'}</td><td class="n">{b.plans.length}</td><td class="n">{b.nodeTotal ?? '—'}</td><td>{b.lineType ?? '—'}</td></tr>; })}</tbody></table></div>
+  <h2>全部基准记录</h2>
+  <p>共 {baselineRecords.length} 条。“旧值”一栏全部为空，因为这是第一次记录。</p>
+  {types.map((t) => { const rs = baselineRecords.filter((r) => r.type === t); return rs.length ? (
+    <details><summary>{t}（{rs.length} 条）</summary>
+      <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>旧值</th><th>新值</th><th>记录日期</th><th>来源</th><th>备注</th><th>状态</th></tr></thead>
+        <tbody>{rs.map((r) => <tr><td>{r.brand}</td><td>—</td><td>{r.newValue}</td><td>{r.recordedAt}</td><td class="small">{r.source}</td><td>{r.note}</td><td>{r.status}</td></tr>)}</tbody></table></div>
+    </details>) : null; })}
+  <h2>已知的历史线索</h2>
+  <p>资料库本身记录了少量更早的信息，本站原样保存、不推断趋势：梯子云节点“历史记录 60+ 个，后续客户端记录 50 个”；资料库中日期最早的测速记录为 2026-04-04（U1S1 品牌方提供的测速）。</p>
+</Base>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { AUTHOR } from '../data/author';
+---
+<Base title="联系我们：机场推荐年鉴编辑联系方式｜机场推荐年鉴" description="联系机场推荐年鉴编辑 Kelvin（凯文）：报告资料错误、品牌资料更新与其他问题的联系方式与处理说明。" path="/contact/" crumbs={[{ name: '联系我们', href: '/contact/' }]}>
+  <h1>联系我们</h1>
+  <p>本站由 <a href={AUTHOR.url}>{AUTHOR.displayName}</a> 运营与编辑。可以通过以下邮箱联系：</p>
+  <p style="font-size:18px"><a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a></p>
+  <h2>适合联系的事项</h2>
+  <ul>
+    <li>页面资料有误或已过期（请附上页面地址与依据）。</li>
+    <li>品牌方更新套餐、节点或政策资料。</li>
+    <li>对本站编辑规范或商业关系披露的疑问。</li>
+  </ul>
+  <h2>纠错与反馈</h2>
+  <p>来信请写明页面地址、有误的内容和可以核实的依据。Kelvin 会先核实，确认后更正正文，在文末注明更正日期，并登记到 <a href="/corrections/">更正记录</a>；属于实质更新的，同步更新页面的修改时间。</p>
+  <h2>说明</h2>
+  <ul>
+    <li>本站不代售任何机场服务，购买、退款与售后问题请联系对应品牌的客服。</li>
+    <li>请不要在邮件中发送订阅链接、账号密码等个人凭据。</li>
+    <li>本站与品牌的商业关系，见 <a href="/affiliate-disclosure/">推广与利益披露</a>。</li>
+  </ul>
+</Base>

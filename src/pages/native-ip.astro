@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from '../components/Disclosure.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { allBrands, brandUrl, label, ipClaim } from '../lib/brands';
+import { articlesBy } from '../lib/content';
+const rows = allBrands.map((b) => ({ b, c: ipClaim(b) })).filter((x) => x.c.length);
+const exits = allBrands.flatMap((b) => b.tests.filter((t) => /AS\d+/.test(t.summary)).map((t) => ({ b, t, as: t.summary.match(/出口[^；]*?AS\d+/)?.[0] ?? '' })));
+const arts = await articlesBy((a) => a.data.category === 'ip');
+---
+<Base title="原生IP机场推荐：原生 IP 资料与检测方法｜机场推荐年鉴" description="整理 34 家机场品牌对原生 IP、住宅 IP 与独享 IP 的说明（品牌宣称），列出资料库中已有的出口网络记录，并说明本站的 IP 质量检测方法与现状。" path="/native-ip/" crumbs={[{ name: '原生 IP 机场', href: '/native-ip/' }]}>
+  <h1>原生 IP 机场资料专题</h1>
+  <p>原生 IP 一般指 IP 的注册地与使用地一致、在 IP 数据库中归属于当地运营商。它会影响部分 AI 工具与流媒体服务能否使用。本页整理资料库中各品牌的 IP 说明。<strong>以下全部为品牌宣称，本站尚未进行 IP 属性检测</strong>，因此本页不给出“原生 IP 机场排名”。</p>
+  <Disclosure />
+  <h2>品牌对 IP 的说明（品牌宣称）</h2>
+  <div class="tbl-wrap"><table><thead><tr><th>品牌</th><th>说明类型</th><th>相关原文</th></tr></thead>
+    <tbody>{rows.map(({ b, c }) => <tr><td><a href={brandUrl(b)}>{label(b)}</a></td><td>{c.join('、')}</td><td class="small">{[b.streaming, ...b.plans.filter((p) => /IP|独享|定制/.test(p.name + (p.note ?? ''))).map((p) => `${p.name}${p.prices.month ? ` ¥${p.prices.month}/月` : ''}${p.note ? `（${p.note}）` : ''}`)].filter((x) => x && /IP|独享|定制|住宅|原生/.test(x)).join('；')}</td></tr>)}</tbody></table></div>
+  <p class="small">“独享 / 独立 IP 定制”指单独出售的定制线路，与普通共享套餐不是同一产品。</p>
+  <h2>资料库中的出口网络记录</h2>
+  <p>以下为资料库中 IPCheck.ing 测速记录的出口归属网络（资料库标注为站长测速，本站未核验）。它们只说明归属网络，不是 IP 类型判断，也不代表品牌全部节点。</p>
+  <ul class="list-plain">{exits.map(({ b, t, as }) => <li><a href={brandUrl(b)}>{label(b)}</a>（{t.label}，{t.date}）：{as}</li>)}</ul>
+  <h2>本站的 IP 质量检测方法（规划）</h2>
+  <ol class="list-plain">
+    <li>对每个品牌的常用地区节点，记录出口 IP 与查询时间。</li>
+    <li>用至少两个 IP 数据库查询归属网络、地区与类型（住宅 / 数据中心 / 代理标记）。</li>
+    <li>记录常见服务的可用情况，注明检测时间与节点。</li>
+    <li>灵动云与其他品牌在相同条件下检测，结果无论好坏都如实发布。</li>
+  </ol>
+  <p>检测完成前，本页只保留品牌宣称与方法说明。</p>
+  <h2>相关文章</h2>
+  <ArticleList items={arts} />
+</Base>
